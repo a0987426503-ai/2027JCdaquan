@@ -11,9 +11,7 @@ export function GET() {
     'User-agent: *',
     'Allow: /',
     '',
-    `Sitemap: ${resolveSiteUrl('/sitemap-index.xml')}`,
-    `Sitemap: ${resolveSiteUrl('/sitemap-0.xml')}`,
-    `Sitemap: ${resolveSiteUrl('/sitemap-all.xml')}`,
+    `Sitemap: ${resolveSiteUrl('/sitemap.xml')}`,
     '',
   ].join('\n');
 

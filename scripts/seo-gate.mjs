@@ -132,8 +132,12 @@ function main() {
     fail('ROBOTS', '缺少 dist/robots.txt');
   } else {
     const robotsTxt = fs.readFileSync(robotsFile, 'utf8');
-    if (!robotsTxt.includes(`Sitemap: ${baseUrl}/sitemap-index.xml`)) {
-      fail('ROBOTS', `dist/robots.txt 未同步统一域名 ${baseUrl}/sitemap-index.xml`);
+    const sitemapLines = robotsTxt
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter((l) => /^sitemap:/i.test(l));
+    if (sitemapLines.length !== 1 || sitemapLines[0] !== `Sitemap: ${baseUrl}/sitemap.xml`) {
+      fail('ROBOTS', `dist/robots.txt 必须仅包含唯一 Sitemap: ${baseUrl}/sitemap.xml（实际: ${sitemapLines.join(', ') || '无'}）`);
     }
   }
   const brandById = new Map(brands.map((b) => [b.id, b]));
@@ -263,62 +267,55 @@ function main() {
     }
   }
 
-  // 5. Sitemap & RSS completeness checks
-  const subSitemaps = [
-    'sitemap-main.xml',
-    'sitemap-reviews.xml',
-    'sitemap-compare.xml',
-    'sitemap-topics.xml',
-    'sitemap-guides.xml',
-  ];
-  const requiredIndexRefs = ['sitemap-0.xml', ...subSitemaps];
-  for (const idxName of ['sitemap.xml', 'sitemap-index.xml']) {
-    const p = path.join(DIST_DIR, idxName);
-    if (!fs.existsSync(p)) {
-      fail('SITEMAP', `缺少 dist/${idxName}`);
-    } else {
-      const idxXml = fs.readFileSync(p, 'utf8');
-      for (const sm of requiredIndexRefs) {
-        if (!idxXml.includes(`${baseUrl}/${sm}`)) {
-          fail('SITEMAP', `${idxName} 缺失 ${sm}`);
-        }
-      }
-    }
+  // 5. Single Sitemap & RSS completeness checks (only dist/sitemap.xml allowed, no sub-sitemaps)
+  const sitemapXmlFiles = xmlFiles.filter((f) => path.basename(f).toLowerCase().includes('sitemap'));
+  if (sitemapXmlFiles.length !== 1 || path.basename(sitemapXmlFiles[0]) !== 'sitemap.xml') {
+    fail(
+      'SITEMAP',
+      `仅允许存在唯一 dist/sitemap.xml，禁止子地图（当前发现: ${sitemapXmlFiles.map((f) => path.relative(DIST_DIR, f)).join(', ') || '无'}）`,
+    );
   }
 
+  const sitemapFile = path.join(DIST_DIR, 'sitemap.xml');
   const sitemapRoutes = new Set();
-  const sitemap0Routes = new Set();
-  const guidesSitemapRoutes = new Set();
   const compareSlugs = new Set();
 
-  for (const sm of ['sitemap-0.xml', ...subSitemaps]) {
-    const p = path.join(DIST_DIR, sm);
-    if (!fs.existsSync(p)) {
-      fail('SITEMAP', `缺少 dist/${sm}`);
-      continue;
+  if (!fs.existsSync(sitemapFile)) {
+    fail('SITEMAP', '缺少 dist/sitemap.xml');
+  } else {
+    const xml = fs.readFileSync(sitemapFile, 'utf8');
+    if (/<sitemapindex\b/i.test(xml) || /<sitemap\b/i.test(xml)) {
+      fail('SITEMAP', 'dist/sitemap.xml 禁止使用 sitemapindex 或包含子地图');
     }
-    const xml = fs.readFileSync(p, 'utf8');
+    if (!/<urlset\b/i.test(xml)) {
+      fail('SITEMAP', 'dist/sitemap.xml 必须是扁平 <urlset>');
+    }
     const locs = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => unescapeAttr(m[1].trim()));
-    if (locs.length === 0) fail('SITEMAP', `${sm} 为空`);
-    if (sm === 'sitemap-0.xml' && locs.length < 20) {
-      fail('SITEMAP', `sitemap-0.xml URL 数量过少 (${locs.length} < 20)`);
+    if (locs.length === 0) fail('SITEMAP', 'sitemap.xml 为空');
+    if (locs.length < 20) {
+      fail('SITEMAP', `sitemap.xml URL 数量过少 (${locs.length} < 20)`);
     }
+    const seenLocs = new Set();
     for (const loc of locs) {
+      if (seenLocs.has(loc)) {
+        fail('SITEMAP', `sitemap.xml 存在重复 URL: ${loc}`);
+        continue;
+      }
+      seenLocs.add(loc);
       if (!loc.startsWith(baseUrl)) {
-        fail('SITEMAP', `${sm} 域名不匹配: ${loc}`);
+        fail('SITEMAP', `sitemap.xml 域名不匹配: ${loc}`);
+        continue;
+      }
+      if (loc.endsWith('.xml')) {
+        fail('SITEMAP', `sitemap.xml 不得引用子地图 XML: ${loc}`);
         continue;
       }
       const route = loc.slice(baseUrl.length) || '/';
-      if (sm === 'sitemap-0.xml') {
-        sitemap0Routes.add(route);
-      } else {
-        sitemapRoutes.add(route);
-      }
-      if (sm === 'sitemap-guides.xml') guidesSitemapRoutes.add(route);
+      sitemapRoutes.add(route);
       if (!fs.existsSync(routeToFile(route))) {
-        fail('SITEMAP', `${sm} 指向不存在的构建文件: ${route}`);
+        fail('SITEMAP', `sitemap.xml 指向不存在的构建文件: ${route}`);
       }
-      if (sm === 'sitemap-compare.xml') {
+      if (route.startsWith('/compare/') && route !== '/compare/') {
         const m = /^\/compare\/([^/]+)\/$/.exec(route);
         if (m) {
           const parts = m[1].split('-vs-');
@@ -387,8 +384,8 @@ function main() {
     ...issuesJson.map((i) => ({ slug: i.slug, title: i.title, route: `/issues/${i.slug}/`, count: countArticleBodyChars(extractTroubleshootBody(i)) })),
   ];
   for (const art of articleList) {
-    if (!guidesSitemapRoutes.has(art.route)) {
-      fail('ARTICLE_SITEMAP', `文章 ${art.route} 漏进 dist/sitemap-guides.xml`);
+    if (!sitemapRoutes.has(art.route)) {
+      fail('ARTICLE_SITEMAP', `文章 ${art.route} 漏进 dist/sitemap.xml`);
     }
     if (!feedLinks.has(art.route)) {
       fail('ARTICLE_RSS', `文章 ${art.route} 漏进 dist/feed.xml`);
@@ -444,16 +441,13 @@ function main() {
         }
       }
       if (!sitemapRoutes.has(route)) {
-        fail('SITEMAP_COVERAGE', `可索引页 ${route} 未收录于分片 Sitemap`);
-      }
-      if (!sitemap0Routes.has(route)) {
-        fail('SITEMAP0_COVERAGE', `可索引页 ${route} 未收录于 dist/sitemap-0.xml`);
+        fail('SITEMAP_COVERAGE', `可索引页 ${route} 未收录于 dist/sitemap.xml`);
       }
       if (!feedLinks.has(route)) {
         fail('FEED_COVERAGE', `可索引页 ${route} 未收录于 dist/feed.xml`);
       }
     } else {
-      if (sitemapRoutes.has(route) || sitemap0Routes.has(route)) {
+      if (sitemapRoutes.has(route)) {
         fail('SITEMAP_NOINDEX', `noindex 页面 ${route} 不应出现在 Sitemap`);
       }
       if (feedLinks.has(route)) {
@@ -626,12 +620,7 @@ function main() {
   console.log(`• 当前生效站点域名: ${baseUrl}`);
   console.log(`• HTML 页面总数: ${htmlFiles.length} 页 (可索引: ${indexableRoutes.size}, noindex: ${htmlFiles.length - indexableRoutes.size})`);
   console.log(`• 纯干货文章总数: ${articleList.length} 篇 (Sitemap 收录 ${articleList.length}/${articleList.length}, RSS feed.xml 收录 ${articleList.length}/${articleList.length})`);
-  console.log(`• Sitemap 文件清单 (${xmlFiles.length - 1} XML):`);
-  for (const smName of ['sitemap-index.xml', 'sitemap.xml', 'sitemap-0.xml', ...subSitemaps]) {
-    const smFull = path.join(DIST_DIR, smName);
-    console.log(`  - [EXISTS=${fs.existsSync(smFull)}] ${smFull}`);
-  }
-  console.log(`• 全量聚合 Sitemap (sitemap-0.xml): ${sitemap0Routes.size} 条 URL (覆盖可索引页 ${sitemap0Routes.size}/${indexableRoutes.size})`);
+  console.log(`• 唯一 Sitemap 文件: [EXISTS=${fs.existsSync(sitemapFile)}] ${sitemapFile} (共 ${sitemapRoutes.size} 条 URL，覆盖可索引页 ${sitemapRoutes.size}/${indexableRoutes.size}，无子地图)`);
   console.log(`• RSS 订阅文件: [EXISTS=${fs.existsSync(feedFile)}] ${feedFile} (有效 <item> 条目 ${feedLinks.size} 条)`);
   console.log(`• IndexNow 推送脚本: [EXISTS=${fs.existsSync(indexNowPath)}] ${indexNowPath}`);
   console.log(`• IndexNow 验证密钥: [EXISTS=${Boolean(indexNowKeyFile && fs.existsSync(path.join(DIST_DIR, indexNowKeyFile)))}] ${path.join(DIST_DIR, indexNowKeyFile)}`);

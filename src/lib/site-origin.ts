@@ -6,7 +6,7 @@ import siteJson from '../data/site.json' with { type: 'json' };
  * 2. 若未注入环境变量，则读取 src/data/site.json 的 base_url / domain；
  * 3. 无正式域名时安全回落到占位域名 DEFAULT_SITE_ORIGIN，不抛错。
  */
-export const DEFAULT_SITE_ORIGIN = 'https://site-c.example.com';
+export const DEFAULT_SITE_ORIGIN = 'https://2027jichangdaquan.vip';
 
 export function normalizeOrigin(raw: string | undefined | null): string | null {
   if (typeof raw !== 'string') return null;
