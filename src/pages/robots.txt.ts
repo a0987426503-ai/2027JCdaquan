@@ -12,6 +12,7 @@ export function GET() {
     'Allow: /',
     '',
     `Sitemap: ${resolveSiteUrl('/sitemap-index.xml')}`,
+    `Sitemap: ${resolveSiteUrl('/sitemap-all.xml')}`,
     '',
   ].join('\n');
 
