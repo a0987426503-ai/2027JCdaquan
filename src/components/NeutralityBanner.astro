@@ -1,0 +1,31 @@
+---
+import { workbenchSite } from '../lib/repository.ts';
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+---
+
+<aside
+  aria-label={workbenchSite.workbench_meta.disclosure_title}
+  class={`rounded-xl border border-[#D3DFDA] bg-[#EAF1EE] ${compact ? 'px-4 py-3' : 'p-4 sm:p-5'} text-xs text-[#2F453D]`}
+>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <span class="font-bold text-[#0F5132] whitespace-nowrap">
+      {workbenchSite.workbench_meta.disclosure_title}
+    </span>
+    <span class="rounded-md border border-[#D3DFDA] bg-white px-2.5 py-0.5 font-mono text-[11px] text-[#586E65] whitespace-nowrap">
+      数据基准：{workbenchSite.data_updated_at}
+    </span>
+  </div>
+  <p class="mt-2 leading-relaxed">
+    {workbenchSite.disclosure.affiliate_disclosure}
+  </p>
+  {!compact && (
+    <p class="mt-1.5 leading-relaxed text-[#586E65]">
+      {workbenchSite.disclosure.methodology_note} {workbenchSite.disclosure.no_fabrication_policy}
+    </p>
+  )}
+</aside>

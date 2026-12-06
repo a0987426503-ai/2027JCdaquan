@@ -1,0 +1,423 @@
+---
+import '../styles/frost-theme.css';
+import SchemaHead from '../components/SchemaHead.astro';
+import { catalogOverview, featuredProviders, workbenchSite } from '../lib/repository.ts';
+import type { AnchorItem, CrumbLink, JsonLdRecord } from '../types/domain.ts';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  breadcrumbs?: CrumbLink[];
+  tocItems?: AnchorItem[];
+  schemas?: JsonLdRecord[];
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  ogType = 'website',
+  breadcrumbs = [],
+  tocItems = [],
+  schemas = [],
+  noindex = false,
+} = Astro.props;
+
+const baseUrl = workbenchSite.base_url.replace(/\/$/, '');
+const normPath = canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`;
+const canonicalUrl = `${baseUrl}${normPath}`;
+const pageTitle = title.includes(workbenchSite.site_name)
+  ? title
+  : `${title} · ${workbenchSite.site_name}`;
+const isHome = normPath === '/';
+const activePath = Astro.url.pathname;
+
+const railCoreLinks = [
+  { label: workbenchSite.workbench_meta.nav_home_label, href: '/', tag: '总览' },
+  { label: '参数排行矩阵', href: '/ranking/', tag: '6榜' },
+  { label: '全库服务商', href: '/providers/', tag: `${catalogOverview.total_brands}家` },
+  { label: '1v1 横向对比', href: '/compare/', tag: '对比' },
+  { label: '稳健梯队墙', href: '/tier-list/', tag: '3级' },
+  { label: '数据分布库', href: '/database/', tag: '统计' },
+];
+
+const railResourceLinks = [
+  { label: '场景选型专题', href: '/recommend/' },
+  { label: '技术指南教程', href: '/guides/' },
+  { label: '客户端适配库', href: '/clients/' },
+  { label: '故障排查手册', href: '/issues/' },
+  { label: '评分稳健模型', href: '/methodology/' },
+  { label: '站内参数检索', href: '/search/' },
+];
+
+const utilityQuickLinks = [
+  { label: workbenchSite.workbench_meta.nav_home_label, href: '/' },
+  { label: '排行榜', href: '/ranking/' },
+  { label: '全库评测', href: '/providers/' },
+  { label: '方案对比', href: '/compare/' },
+  { label: '选型专题', href: '/recommend/' },
+];
+---
+
+<!doctype html>
+<html lang={workbenchSite.language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${workbenchSite.site_name} RSS`}
+      href={`${baseUrl}/feed.xml`}
+    />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content={workbenchSite.site_name} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+
+    <SchemaHead
+      breadcrumbs={!isHome ? breadcrumbs : []}
+      schemas={schemas}
+      pageUrl={canonicalUrl}
+    />
+    <slot name="head" />
+  </head>
+
+  <body class="bg-[#F4F7F6] text-[#0B1F17]">
+    <div class="flex min-h-screen flex-col lg:flex-row">
+      <!-- 左侧精简导览栏（桌面端常驻，不与 A/B 顶部导航重合） -->
+      <aside
+        aria-label="左侧精简导览栏"
+        class="hidden border-r border-[#D3DFDA] bg-white lg:flex lg:w-60 lg:shrink-0 lg:flex-col lg:justify-between lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto"
+      >
+        <div class="p-4 space-y-5">
+          <!-- 品牌区 -->
+          <a
+            href="/"
+            class="flex items-center gap-2.5 rounded-xl border border-[#D3DFDA] bg-[#F4F7F6] p-3 transition-colors hover:border-[#0D9488]"
+          >
+            <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0F5132] font-mono text-xs font-bold text-white whitespace-nowrap">
+              C
+            </span>
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-[#0B1F17] whitespace-nowrap">
+                {workbenchSite.site_name}
+              </div>
+              <div class="font-mono text-[11px] text-[#0D9488] whitespace-nowrap">
+                {workbenchSite.default_year} · {workbenchSite.workbench_meta.badge_text}
+              </div>
+            </div>
+          </a>
+
+          <!-- 核心导览（直接露出 首页总览） -->
+          <nav aria-label="主工作台导览" class="space-y-1">
+            <div class="px-2.5 pb-1 text-[11px] font-bold uppercase tracking-wider text-[#586E65] whitespace-nowrap">
+              核心导航
+            </div>
+            {railCoreLinks.map((item) => {
+              const active =
+                item.href === '/'
+                  ? activePath === '/'
+                  : activePath.startsWith(item.href);
+              return (
+                <a
+                  href={item.href}
+                  class={`flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs font-semibold whitespace-nowrap transition-colors ${
+                    active
+                      ? 'bg-[#0F5132] text-white'
+                      : 'text-[#2F453D] hover:bg-[#EAF1EE] hover:text-[#0F5132]'
+                  }`}
+                >
+                  <span class="whitespace-nowrap">{item.label}</span>
+                  <span
+                    class={`rounded px-1.5 py-0.5 font-mono text-[10px] whitespace-nowrap ${
+                      active
+                        ? 'bg-white/15 text-white'
+                        : 'bg-[#F4F7F6] text-[#586E65]'
+                    }`}
+                  >
+                    {item.tag}
+                  </span>
+                </a>
+              );
+            })}
+          </nav>
+
+          <!-- 页内锚点导览（位于左侧精简导览栏内，取代顶部横条锚点） -->
+          {tocItems.length > 0 && (
+            <nav aria-label="页内跳转目录" class="space-y-1 border-t border-[#D3DFDA] pt-4">
+              <div class="px-2.5 pb-1 text-[11px] font-bold uppercase tracking-wider text-[#0F5132] whitespace-nowrap">
+                本页锚点
+              </div>
+              {tocItems.map((item) => (
+                <a
+                  href={`#${item.id}`}
+                  class="block rounded-lg px-3 py-1.5 text-xs font-medium text-[#2F453D] whitespace-nowrap transition-colors hover:bg-[#E6F4F1] hover:text-[#0F5132]"
+                >
+                  {item.text}
+                </a>
+              ))}
+            </nav>
+          )}
+
+          <!-- 知识与工具导航 -->
+          <nav aria-label="专题与工具导览" class="space-y-1 border-t border-[#D3DFDA] pt-4">
+            <div class="px-2.5 pb-1 text-[11px] font-bold uppercase tracking-wider text-[#586E65] whitespace-nowrap">
+              专题与资料库
+            </div>
+            {railResourceLinks.map((item) => {
+              const active = activePath.startsWith(item.href);
+              return (
+                <a
+                  href={item.href}
+                  class={`block rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                    active
+                      ? 'bg-[#E6F4F1] font-semibold text-[#0F5132]'
+                      : 'text-[#2F453D] hover:bg-[#EAF1EE] hover:text-[#0F5132]'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
+          </nav>
+        </div>
+
+        <!-- 左侧底部版本与合规卡 -->
+        <div class="border-t border-[#D3DFDA] bg-[#F4F7F6] p-4 text-[11px] text-[#586E65] space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="whitespace-nowrap">SSOT 基准</span>
+            <span class="font-mono font-semibold text-[#0F5132] whitespace-nowrap">
+              {workbenchSite.data_updated_at}
+            </span>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <a href="/methodology/" class="whitespace-nowrap hover:text-[#0F5132] hover:underline">方法论</a>
+            <a href="/about/" class="whitespace-nowrap hover:text-[#0F5132] hover:underline">关于</a>
+            <a href="/changelog/" class="whitespace-nowrap hover:text-[#0F5132] hover:underline">日志</a>
+            <a href="/disclaimer/" class="whitespace-nowrap hover:text-[#0F5132] hover:underline">声明</a>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 右侧主内容流 -->
+      <div class="min-w-0 flex-1 flex flex-col">
+        <!-- 顶部精简状态条（全端直接露出 首页总览 入口不隐藏） -->
+        <header class="sticky top-0 z-30 border-b border-[#D3DFDA] bg-white/95 backdrop-blur">
+          <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+            <div class="flex items-center gap-2 overflow-x-auto">
+              <a
+                href="/"
+                class="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#0F5132] px-2.5 py-1.5 text-xs font-bold text-white whitespace-nowrap lg:hidden"
+              >
+                <span>C</span>
+                <span>{workbenchSite.site_name}</span>
+              </a>
+
+              <nav aria-label="快捷入口" class="flex items-center gap-1.5">
+                {utilityQuickLinks.map((link, idx) => {
+                  const isActive =
+                    link.href === '/'
+                      ? activePath === '/'
+                      : activePath.startsWith(link.href);
+                  return (
+                    <a
+                      href={link.href}
+                      class={`inline-flex shrink-0 items-center rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+                        idx === 0 ? 'inline-flex' : 'hidden sm:inline-flex'
+                      } ${
+                        isActive
+                          ? 'bg-[#E6F4F1] text-[#0F5132] border border-[#0D9488]/30'
+                          : 'text-[#2F453D] hover:bg-[#EAF1EE] hover:text-[#0F5132]'
+                      }`}
+                    >
+                      {link.label}
+                    </a>
+                  );
+                })}
+              </nav>
+            </div>
+
+            <div class="flex shrink-0 items-center gap-2">
+              <form action="/search/" method="get" role="search" class="hidden sm:flex items-center">
+                <label for="topbar-search" class="sr-only">站内搜索</label>
+                <div class="flex items-center rounded-lg border border-[#D3DFDA] bg-[#F4F7F6] px-2.5 py-1 focus-within:border-[#0D9488] focus-within:bg-white">
+                  <input
+                    id="topbar-search"
+                    type="search"
+                    name="q"
+                    placeholder="搜品牌/优惠码/协议..."
+                    class="w-32 bg-transparent text-xs text-[#0B1F17] placeholder-[#586E65] focus:outline-none md:w-44"
+                  />
+                  <button
+                    type="submit"
+                    class="ml-1.5 cursor-pointer text-xs font-semibold text-[#0F5132] whitespace-nowrap hover:text-[#0D9488]"
+                  >
+                    检索
+                  </button>
+                </div>
+              </form>
+
+              <a
+                href="/search/"
+                class="inline-flex shrink-0 items-center rounded-lg border border-[#D3DFDA] bg-[#F4F7F6] px-2.5 py-1.5 text-xs font-semibold text-[#0F5132] whitespace-nowrap sm:hidden"
+              >
+                检索
+              </a>
+
+              <button
+                type="button"
+                id="mobile-rail-toggle"
+                aria-expanded="false"
+                aria-controls="mobile-rail-menu"
+                class="inline-flex shrink-0 cursor-pointer items-center rounded-lg border border-[#D3DFDA] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0B1F17] whitespace-nowrap lg:hidden"
+              >
+                全站导航 ▾
+              </button>
+            </div>
+          </div>
+
+          <!-- 移动端快捷展开菜单（首页总览始终外露在上方，此处仅作补充入口） -->
+          <div
+            id="mobile-rail-menu"
+            class="hidden border-t border-[#D3DFDA] bg-[#F4F7F6] px-4 py-3 lg:hidden"
+          >
+            <div class="flex flex-wrap gap-2">
+              {[...railCoreLinks, ...railResourceLinks].map((item) => (
+                <a
+                  href={item.href}
+                  class="inline-flex items-center rounded-lg border border-[#D3DFDA] bg-white px-3 py-1.5 text-xs font-semibold text-[#0B1F17] whitespace-nowrap hover:border-[#0D9488] hover:text-[#0F5132]"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </div>
+          </div>
+        </header>
+
+        <!-- 主体流内容 -->
+        <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8 space-y-6">
+          {!isHome && breadcrumbs.length > 0 && (
+            <nav
+              aria-label="面包屑导航"
+              class="flex flex-wrap items-center gap-1.5 text-xs text-[#586E65]"
+            >
+              {breadcrumbs.map((crumb, idx) => (
+                <>
+                  {idx > 0 && <span aria-hidden="true">/</span>}
+                  {crumb.href ? (
+                    <a
+                      href={crumb.href}
+                      class="whitespace-nowrap hover:text-[#0F5132] hover:underline underline-offset-4"
+                    >
+                      {crumb.name}
+                    </a>
+                  ) : (
+                    <span class="font-semibold text-[#0B1F17] whitespace-nowrap">
+                      {crumb.name}
+                    </span>
+                  )}
+                </>
+              ))}
+            </nav>
+          )}
+
+          <div class="space-y-6">
+            <slot />
+          </div>
+        </main>
+
+        <!-- 双排横带式页脚（区别于 A/B 的四列页脚） -->
+        <footer class="mt-10 border-t border-[#D3DFDA] bg-white">
+          <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 space-y-6">
+            <div class="grid gap-6 md:grid-cols-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#0F5132] font-mono text-xs font-bold text-white whitespace-nowrap">
+                    C
+                  </span>
+                  <span class="text-sm font-bold text-[#0B1F17] whitespace-nowrap">
+                    {workbenchSite.site_name}
+                  </span>
+                </div>
+                <p class="mt-2 text-xs leading-relaxed text-[#586E65]">
+                  {workbenchSite.site_tagline} · 基准年份 {workbenchSite.default_year}，最近校对 {workbenchSite.data_updated_at}。
+                </p>
+              </div>
+
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-[#0F5132]">
+                  核心工作台入口
+                </h3>
+                <div class="mt-2.5 flex flex-wrap gap-2 text-xs">
+                  <a href="/" class="rounded bg-[#F4F7F6] px-2 py-1 text-[#2F453D] whitespace-nowrap hover:text-[#0F5132]">首页总览</a>
+                  <a href="/ranking/" class="rounded bg-[#F4F7F6] px-2 py-1 text-[#2F453D] whitespace-nowrap hover:text-[#0F5132]">6 维参数榜</a>
+                  <a href="/tier-list/" class="rounded bg-[#F4F7F6] px-2 py-1 text-[#2F453D] whitespace-nowrap hover:text-[#0F5132]">稳健梯队墙</a>
+                  <a href="/providers/" class="rounded bg-[#F4F7F6] px-2 py-1 text-[#2F453D] whitespace-nowrap hover:text-[#0F5132]">全库索引</a>
+                  <a href="/database/" class="rounded bg-[#F4F7F6] px-2 py-1 text-[#2F453D] whitespace-nowrap hover:text-[#0F5132]">数据统计库</a>
+                  <a href="/compare/" class="rounded bg-[#F4F7F6] px-2 py-1 text-[#2F453D] whitespace-nowrap hover:text-[#0F5132]">1v1 对比</a>
+                  <a href="/recommend/" class="rounded bg-[#F4F7F6] px-2 py-1 text-[#2F453D] whitespace-nowrap hover:text-[#0F5132]">8 大专题</a>
+                  <a href="/guides/" class="rounded bg-[#F4F7F6] px-2 py-1 text-[#2F453D] whitespace-nowrap hover:text-[#0F5132]">技术指南</a>
+                  <a href="/clients/" class="rounded bg-[#F4F7F6] px-2 py-1 text-[#2F453D] whitespace-nowrap hover:text-[#0F5132]">客户端库</a>
+                  <a href="/issues/" class="rounded bg-[#F4F7F6] px-2 py-1 text-[#2F453D] whitespace-nowrap hover:text-[#0F5132]">故障排查</a>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-[#0F5132]">
+                  主推评测与规范
+                </h3>
+                <div class="mt-2.5 flex flex-wrap gap-2 text-xs">
+                  {featuredProviders.map((b) => (
+                    <a
+                      href={`/reviews/${b.slug}/`}
+                      class="rounded bg-[#E6F4F1] px-2 py-1 font-medium text-[#0F5132] whitespace-nowrap hover:bg-[#D5ECE7]"
+                    >
+                      #{b.featured_order} {b.name}
+                    </a>
+                  ))}
+                  <a href="/methodology/" class="rounded bg-[#F4F7F6] px-2 py-1 text-[#2F453D] whitespace-nowrap hover:text-[#0F5132]">评分方法论</a>
+                  <a href="/about/" class="rounded bg-[#F4F7F6] px-2 py-1 text-[#2F453D] whitespace-nowrap hover:text-[#0F5132]">关于本站</a>
+                  <a href="/disclaimer/" class="rounded bg-[#F4F7F6] px-2 py-1 text-[#2F453D] whitespace-nowrap hover:text-[#0F5132]">免责声明</a>
+                  <a href="/changelog/" class="rounded bg-[#F4F7F6] px-2 py-1 text-[#2F453D] whitespace-nowrap hover:text-[#0F5132]">更新日志</a>
+                  <a href="/feed.xml" class="rounded bg-[#F4F7F6] px-2 py-1 text-[#2F453D] whitespace-nowrap hover:text-[#0F5132]">RSS</a>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-col justify-between gap-2 border-t border-[#D3DFDA] pt-4 text-xs text-[#586E65] sm:flex-row sm:items-center">
+              <p>© {workbenchSite.default_year} {workbenchSite.site_name} · {workbenchSite.disclosure.footer_disclaimer}</p>
+              <p>{workbenchSite.disclosure.neutrality_statement}</p>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <script is:inline>
+      (() => {
+        const toggle = document.getElementById('mobile-rail-toggle');
+        const menu = document.getElementById('mobile-rail-menu');
+        if (!toggle || !menu) return;
+        toggle.addEventListener('click', () => {
+          const open = menu.classList.contains('hidden');
+          menu.classList.toggle('hidden', !open);
+          toggle.setAttribute('aria-expanded', String(open));
+        });
+      })();
+    </script>
+  </body>
+</html>

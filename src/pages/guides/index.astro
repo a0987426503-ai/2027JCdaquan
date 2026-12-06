@@ -1,0 +1,116 @@
+---
+import WorkbenchShell from '../../layouts/WorkbenchShell.astro';
+import NeutralityBanner from '../../components/NeutralityBanner.astro';
+import ConversionBox from '../../components/ConversionBox.astro';
+import {
+  knowledgeArticles,
+  walkthroughGuides,
+  workbenchSite,
+} from '../../lib/repository.ts';
+
+const baseUrl = workbenchSite.base_url.replace(/\/$/, '');
+const pageTitle = `技术指南与实操教程库 ${workbenchSite.default_year}：协议、客户端与计费科普`;
+const pageDescription = `${workbenchSite.default_year} 年青黛云鉴技术指南与入门教程索引，聚焦 VLESS/Trojan 协议、客户端内核适配与计费避坑，全程中立不绑定厂商。`;
+
+const breadcrumbs = [
+  { name: '首页总览', href: '/' },
+  { name: '技术指南' },
+];
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: pageTitle,
+    description: pageDescription,
+    url: `${baseUrl}/guides/`,
+    dateModified: workbenchSite.data_updated_at,
+  },
+];
+---
+
+<WorkbenchShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/guides/"
+  breadcrumbs={breadcrumbs}
+  schemas={schemas}
+>
+  <section class="rounded-2xl border border-[#D3DFDA] bg-white p-6">
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+      <span class="rounded-md bg-[#0F5132] px-2.5 py-1 font-semibold text-white whitespace-nowrap">
+        知识与教程 · {knowledgeArticles.length + walkthroughGuides.length} 篇
+      </span>
+      <span class="font-mono text-[#586E65] whitespace-nowrap">
+        更新：{workbenchSite.data_updated_at}
+      </span>
+    </div>
+    <h1 class="mt-3 text-2xl font-bold tracking-tight text-[#0B1F17] sm:text-3xl">
+      {pageTitle}
+    </h1>
+    <p class="mt-2 text-sm text-[#2F453D]">
+      所有技术文章均严格去品牌化，专注于协议原理解析、客户端分流配置与计费模式辨析。
+    </p>
+  </section>
+
+  <section class="space-y-4">
+    <h2 class="text-lg font-bold text-[#0B1F17]">专题深度解析（{knowledgeArticles.length} 篇）</h2>
+    <div class="grid gap-4 md:grid-cols-2">
+      {knowledgeArticles.map((art) => (
+        <article class="flex flex-col justify-between rounded-2xl border border-[#D3DFDA] bg-white p-5">
+          <div>
+            <span class="rounded bg-[#E6F4F1] px-2 py-0.5 text-[11px] font-semibold text-[#0F5132] whitespace-nowrap">
+              {art.category}
+            </span>
+            <h3 class="mt-2.5 text-base font-bold text-[#0B1F17]">
+              <a href={`/guides/${art.slug}/`} class="hover:text-[#0F5132] hover:underline">
+                {art.title}
+              </a>
+            </h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-[#2F453D]">{art.summary}</p>
+          </div>
+          <div class="mt-4 flex justify-end border-t border-[#D3DFDA] pt-3">
+            <a
+              href={`/guides/${art.slug}/`}
+              class="rounded-lg bg-[#0F5132] px-3 py-1.5 text-xs font-semibold text-white whitespace-nowrap hover:bg-[#0B3D26]"
+            >
+              阅读全文 →
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="space-y-4">
+    <h2 class="text-lg font-bold text-[#0B1F17]">新手配置教程（{walkthroughGuides.length} 篇）</h2>
+    <div class="grid gap-4 md:grid-cols-2">
+      {walkthroughGuides.map((tut) => (
+        <article class="flex flex-col justify-between rounded-2xl border border-[#D3DFDA] bg-white p-5">
+          <div>
+            <span class="rounded bg-[#F4F7F6] border border-[#D3DFDA] px-2 py-0.5 text-[11px] font-semibold text-[#2F453D] whitespace-nowrap">
+              配置教程 · {tut.difficulty === 'beginner' ? '入门' : '进阶'}
+            </span>
+            <h3 class="mt-2.5 text-base font-bold text-[#0B1F17]">
+              <a href={`/guides/${tut.slug}/`} class="hover:text-[#0F5132] hover:underline">
+                {tut.title}
+              </a>
+            </h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-[#2F453D]">{tut.summary}</p>
+          </div>
+          <div class="mt-4 flex justify-end border-t border-[#D3DFDA] pt-3">
+            <a
+              href={`/guides/${tut.slug}/`}
+              class="rounded-lg border border-[#D3DFDA] bg-[#F4F7F6] px-3 py-1.5 text-xs font-semibold text-[#0F5132] whitespace-nowrap hover:border-[#0D9488]"
+            >
+              查看步骤 →
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <NeutralityBanner compact />
+  <ConversionBox />
+</WorkbenchShell>

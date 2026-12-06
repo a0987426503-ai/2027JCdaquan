@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+:root {
+  --frost-canvas: #f4f7f6;
+  --frost-card: #ffffff;
+  --frost-tint: #eaf1ee;
+  --frost-tint-strong: #dce8e3;
+  --frost-line: #d3dfda;
+  --frost-ink: #0b1f17;
+  --frost-ink-sub: #2f453d;
+  --frost-ink-muted: #586e65;
+  --pine-primary: #0f5132;
+  --pine-primary-deep: #0b3d26;
+  --teal-accent: #0d9488;
+  --teal-accent-deep: #0f766e;
+  --teal-soft: #e6f4f1;
+  --teal-line: #99f6e4;
+  --grade-a-bg: #e6f4ee;
+  --grade-a-fg: #0f5132;
+  --grade-b-bg: #fef3c7;
+  --grade-b-fg: #92400e;
+  --grade-c-bg: #fee2e2;
+  --grade-c-fg: #991b1b;
+}
+
+@layer base {
+  html {
+    background-color: var(--frost-canvas);
+    color: var(--frost-ink);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI",
+      system-ui, -apple-system, sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--frost-canvas);
+    color: var(--frost-ink);
+  }
+
+  ::selection {
+    background-color: #ccfbf1;
+    color: #0f5132;
+  }
+}

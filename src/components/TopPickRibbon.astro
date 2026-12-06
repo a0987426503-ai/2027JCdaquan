@@ -1,0 +1,157 @@
+---
+import AffiliateLink from './AffiliateLink.astro';
+import { featuredEvaluations, workbenchSite } from '../lib/repository.ts';
+
+interface Props {
+  limit?: number;
+}
+
+const { limit = 1 } = Astro.props;
+const visibleList = featuredEvaluations.slice(0, Math.max(1, limit));
+const siblingFeatured = featuredEvaluations.slice(limit);
+
+const gradePillMap = {
+  low: 'bg-[#E6F4EE] text-[#0F5132] border border-[#0F5132]/20',
+  medium: 'bg-[#FEF3C7] text-[#92400E] border border-[#92400E]/20',
+  high: 'bg-[#FEE2E2] text-[#991B1B] border border-[#991B1B]/20',
+};
+---
+
+<section
+  aria-label={workbenchSite.workbench_meta.banner_title}
+  class="rounded-2xl border border-[#0D9488]/30 bg-white p-5 shadow-xs"
+>
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#D3DFDA] pb-3">
+    <div class="flex flex-wrap items-center gap-2.5">
+      <span class="inline-flex items-center rounded-md bg-[#0F5132] px-2.5 py-1 text-xs font-semibold text-white whitespace-nowrap">
+        {workbenchSite.workbench_meta.banner_title}
+      </span>
+      <span class="text-xs text-[#586E65]">
+        {workbenchSite.workbench_meta.banner_subtitle}
+      </span>
+    </div>
+    <span class="font-mono text-xs text-[#586E65] whitespace-nowrap">
+      更新：{workbenchSite.data_updated_at}
+    </span>
+  </div>
+
+  <div class="mt-4 space-y-3">
+    {visibleList.map((item) => {
+      const monthPlan = item.primary_monthly_plan;
+      const yearEquiv = item.lowest_monthly_equiv;
+      return (
+        <div class="flex flex-col gap-4 rounded-xl border border-[#D3DFDA] bg-[#F4F7F6] p-4 lg:flex-row lg:items-center lg:justify-between">
+          <div class="min-w-0 flex-1 space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded bg-[#0D9488] px-2 py-0.5 font-mono text-xs font-bold text-white whitespace-nowrap">
+                主推 #{item.brand.featured_order}
+              </span>
+              <h2 class="text-lg font-bold text-[#0B1F17]">
+                <a
+                  href={`/reviews/${item.brand.slug}/`}
+                  class="hover:text-[#0F5132] hover:underline underline-offset-4"
+                >
+                  {item.brand.name}
+                </a>
+              </h2>
+              <span class={`rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${gradePillMap[item.risk.tier]}`}>
+                {item.risk.tier_label}
+              </span>
+              <span class="rounded-md border border-[#D3DFDA] bg-white px-2.5 py-0.5 font-mono text-xs font-semibold text-[#0F5132] whitespace-nowrap">
+                指数 {item.spec_score.total}/100
+              </span>
+            </div>
+
+            <div class="flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-[#2F453D]">
+              <span class="whitespace-nowrap">
+                月付起步：
+                <strong class="font-bold text-[#0B1F17]">
+                  {monthPlan ? `${monthPlan.price}元/${monthPlan.data_gb}GB` : '以官网为准'}
+                </strong>
+              </span>
+              {yearEquiv !== null && (
+                <span class="whitespace-nowrap">
+                  年付折合：
+                  <strong class="font-bold text-[#0F5132]">
+                    {yearEquiv.toFixed(2)} 元/月
+                  </strong>
+                </span>
+              )}
+              <span class="whitespace-nowrap">架构：{item.brand.line_type_raw}</span>
+              <span class="whitespace-nowrap">协议：{item.brand.protocols_raw}</span>
+              {item.operating_years !== null && (
+                <span class="whitespace-nowrap">
+                  存续：{item.operating_years} 年（{item.brand.launched_year}）
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div class="flex shrink-0 flex-wrap items-center gap-2.5">
+            {item.brand.promo_code ? (
+              <button
+                type="button"
+                data-copy-code={item.brand.promo_code}
+                class="js-frost-copy inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-dashed border-[#0D9488] bg-[#E6F4F1] px-3 py-2 text-xs font-semibold text-[#0F5132] transition-colors hover:bg-white"
+                title="点击复制优惠码"
+              >
+                <span>优惠码：{item.brand.promo_code}</span>
+                <span class="js-frost-copy-state rounded bg-white/80 px-1.5 py-0.5 text-[10px]">
+                  复制
+                </span>
+              </button>
+            ) : (
+              <span class="whitespace-nowrap text-xs text-[#586E65]">以官网实时优惠为准</span>
+            )}
+            <a
+              href={`/reviews/${item.brand.slug}/`}
+              class="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-[#D3DFDA] bg-white px-3.5 py-2 text-xs font-semibold text-[#0B1F17] transition-colors hover:border-[#0F5132] hover:text-[#0F5132]"
+            >
+              详细参数评测
+            </a>
+            <AffiliateLink brand={item.brand} />
+          </div>
+        </div>
+      );
+    })}
+  </div>
+
+  {siblingFeatured.length > 0 && (
+    <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-[#D3DFDA] pt-3 text-xs">
+      <span class="font-medium text-[#586E65] whitespace-nowrap">其余主推入口：</span>
+      {siblingFeatured.map((item) => (
+        <a
+          href={`/reviews/${item.brand.slug}/`}
+          class="inline-flex items-center rounded-md border border-[#D3DFDA] bg-[#F4F7F6] px-2.5 py-1 font-medium text-[#0B1F17] whitespace-nowrap transition-colors hover:border-[#0D9488] hover:text-[#0F5132]"
+        >
+          #{item.brand.featured_order} {item.brand.name}
+        </a>
+      ))}
+    </div>
+  )}
+</section>
+
+<script>
+  document.addEventListener('click', async (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const btn = target.closest('.js-frost-copy');
+    if (!(btn instanceof HTMLButtonElement)) return;
+    const code = btn.dataset.copyCode;
+    if (!code) return;
+    const stateEl = btn.querySelector('.js-frost-copy-state');
+    try {
+      await navigator.clipboard.writeText(code);
+      if (stateEl) {
+        stateEl.textContent = '已复制';
+        setTimeout(() => {
+          stateEl.textContent = '复制';
+        }, 1600);
+      }
+    } catch {
+      if (stateEl) {
+        stateEl.textContent = code;
+      }
+    }
+  });
+</script>

@@ -1,0 +1,73 @@
+---
+import WorkbenchShell from '../../layouts/WorkbenchShell.astro';
+import NeutralityBanner from '../../components/NeutralityBanner.astro';
+import ConversionBox from '../../components/ConversionBox.astro';
+import { catalogOverview, workbenchSite } from '../../lib/repository.ts';
+
+const baseUrl = workbenchSite.base_url.replace(/\/$/, '');
+const pageTitle = `评分与稳健度方法论 ${workbenchSite.default_year}：100 分权重与透明口径`;
+const pageDescription = `${workbenchSite.default_year} 年青黛云鉴参数指数计算规则、三梯队稳健评级细则与周期性资料巡检说明。`;
+
+const breadcrumbs = [
+  { name: '首页总览', href: '/' },
+  { name: '评分稳健模型' },
+];
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: pageTitle,
+    description: pageDescription,
+    url: `${baseUrl}/methodology/`,
+    dateModified: workbenchSite.data_updated_at,
+  },
+];
+---
+
+<WorkbenchShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/methodology/"
+  breadcrumbs={breadcrumbs}
+  schemas={schemas}
+>
+  <section class="rounded-2xl border border-[#D3DFDA] bg-white p-6">
+    <span class="rounded-md bg-[#0F5132] px-2.5 py-1 text-xs font-semibold text-white whitespace-nowrap">
+      方法论 · {workbenchSite.default_year} 基准
+    </span>
+    <h1 class="mt-3 text-2xl font-bold tracking-tight text-[#0B1F17] sm:text-3xl">
+      {pageTitle}
+    </h1>
+    <p class="mt-2 text-sm text-[#2F453D]">
+      全库 {catalogOverview.total_brands} 家服务商均在同一套公开透明规则下实时算分，聚焦真实定价、专线规格与运行年限。
+    </p>
+  </section>
+
+  <section class="grid gap-5 md:grid-cols-2">
+    <div class="rounded-2xl border border-[#D3DFDA] bg-white p-5 sm:p-6">
+      <h2 class="text-lg font-bold text-[#0B1F17]">一、参数指数 100 分构成</h2>
+      <ul class="mt-3 space-y-2 text-xs text-[#2F453D]">
+        <li><strong>线路规格（30 分）</strong>：IEPL/IPLC 专线计 30 分，BGP 混合专线计 24 分，中转直连 14 分，官网实时线 10 分。</li>
+        <li><strong>运营年限（20 分）</strong>：≥4 年计 20 分，2~3 年计 16 分，1 年计 12 分，2027 新锐品牌计 8 分。</li>
+        <li><strong>试用门槛（15 分）</strong>：最低实付 ≤15 元计 15 分，≤25 元计 12 分，≤40 元计 9 分，≤60 元计 6 分。</li>
+        <li><strong>流量单价（15 分）</strong>：主推月付 ≤0.15 元/GB 计 15 分，≤0.20 计 12 分，≤0.30 计 9 分。</li>
+        <li><strong>设备与客户端（10 分）</strong>：依据通用客户端兼容与官网控制台说明赋分（标准基准 3+3=6 分起）。</li>
+        <li><strong>周期灵活与保障（10 分）</strong>：支持月付 +4 分，含不限时包 +3 分，公开售后说明 +3 分。</li>
+      </ul>
+    </div>
+
+    <div class="rounded-2xl border border-[#D3DFDA] bg-white p-5 sm:p-6">
+      <h2 class="text-lg font-bold text-[#0B1F17]">二、三梯队稳健评级说明</h2>
+      <ul class="mt-3 space-y-2 text-xs text-[#2F453D]">
+        <li><strong>第一梯队（成熟稳健）</strong>：持续稳健运行满 2 年且具备专线或 BGP 架构，适合主力日常与长持使用。</li>
+        <li><strong>第二梯队（新锐成长）</strong>：{workbenchSite.default_year} 年新锐上线专线品牌，推荐先选月付档体验本地宽带表现。</li>
+        <li><strong>第三梯队（官网核验）</strong>：采用官网实时发布机制，最新资费与线路状态以官方面板展示为准。</li>
+        <li><strong>周期巡检（180 天规则）</strong>：超过 180 天未同步的档案会自动触发周期巡检提示，提醒核对最新官网报价。</li>
+      </ul>
+    </div>
+  </section>
+
+  <NeutralityBanner compact />
+  <ConversionBox />
+</WorkbenchShell>

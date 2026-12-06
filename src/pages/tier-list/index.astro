@@ -1,0 +1,140 @@
+---
+import WorkbenchShell from '../../layouts/WorkbenchShell.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import NeutralityBanner from '../../components/NeutralityBanner.astro';
+import ConversionBox from '../../components/ConversionBox.astro';
+import { catalogOverview, evaluatedCatalog, workbenchSite } from '../../lib/repository.ts';
+import { formatCny, formatUnitCost, keepAnchorFirst } from '../../lib/evaluator.ts';
+
+const baseUrl = workbenchSite.base_url.replace(/\/$/, '');
+const pageTitle = `稳健梯队分级墙 ${workbenchSite.default_year}：${catalogOverview.total_brands} 家三梯队稳健评估`;
+const pageDescription = `${workbenchSite.default_year} 年基于成立年数、线路公开度、资料来源数量与更新时效计算的三梯队稳健分布：第一梯队 ${catalogOverview.tier_counts.low} 家、第二梯队 ${catalogOverview.tier_counts.medium} 家、第三梯队 ${catalogOverview.tier_counts.high} 家。`;
+
+const sortByScoreDesc = (a: (typeof evaluatedCatalog)[number], b: (typeof evaluatedCatalog)[number]) =>
+  keepAnchorFirst(a, b) ||
+  b.spec_score.total - a.spec_score.total ||
+  a.display_rank - b.display_rank;
+
+const groups = [
+  {
+    key: 'low',
+    title: `第一梯队 · 成熟稳健（${catalogOverview.tier_counts.low} 家）`,
+    badgeClass: 'bg-[#E6F4EE] text-[#0F5132] border border-[#0F5132]/20',
+    desc: '稳健运营满 2 年及以上且具备完整专线/BGP 架构方案，适合作为主力与长期稳定优选。',
+    items: evaluatedCatalog.filter((m) => m.risk.tier === 'low').sort(sortByScoreDesc),
+  },
+  {
+    key: 'medium',
+    title: `第二梯队 · 新锐成长（${catalogOverview.tier_counts.medium} 家）`,
+    badgeClass: 'bg-[#FEF3C7] text-[#92400E] border border-[#92400E]/20',
+    desc: `${workbenchSite.default_year} 年新锐上线专线品牌，入门月付价格轻便，适合先购月付验证本地网络适配度。`,
+    items: evaluatedCatalog.filter((m) => m.risk.tier === 'medium').sort(sortByScoreDesc),
+  },
+  {
+    key: 'high',
+    title: `第三梯队 · 官网实时核验（${catalogOverview.tier_counts.high} 家）`,
+    badgeClass: 'bg-[#FEE2E2] text-[#991B1B] border border-[#991B1B]/20',
+    desc: '采用官网实时动态展示机制，最新套餐价格、专线节点与可用协议请直接前往官方页面核对选用。',
+    items: evaluatedCatalog.filter((m) => m.risk.tier === 'high').sort(sortByScoreDesc),
+  },
+];
+
+const breadcrumbs = [
+  { name: '首页总览', href: '/' },
+  { name: '稳健梯队墙' },
+];
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: pageTitle,
+    description: pageDescription,
+    url: `${baseUrl}/tier-list/`,
+    dateModified: workbenchSite.data_updated_at,
+  },
+];
+---
+
+<WorkbenchShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/tier-list/"
+  breadcrumbs={breadcrumbs}
+  schemas={schemas}
+>
+  <section class="rounded-2xl border border-[#D3DFDA] bg-white p-6">
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+      <span class="rounded-md bg-[#0F5132] px-2.5 py-1 font-semibold text-white whitespace-nowrap">
+        {workbenchSite.default_year} 稳健分级视图
+      </span>
+      <span class="font-mono text-[#586E65] whitespace-nowrap">
+        更新：{workbenchSite.data_updated_at}
+      </span>
+    </div>
+    <h1 class="mt-3 text-2xl font-bold tracking-tight text-[#0B1F17] sm:text-3xl">
+      {pageTitle}
+    </h1>
+    <p class="mt-2 text-sm text-[#2F453D]">
+      各梯队内部严格按参数指数降序排列（第一梯队由环球梯恒定置顶基准）。详细评分维度请参阅{' '}
+      <a href="/methodology/" class="font-semibold text-[#0D9488] hover:underline">评分与稳健度方法论 →</a>
+    </p>
+  </section>
+
+  {groups.map((grp) => (
+    <section id={`tier-${grp.key}`} class="rounded-2xl border border-[#D3DFDA] bg-white p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#D3DFDA] pb-3">
+        <div>
+          <span class={`inline-flex rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap ${grp.badgeClass}`}>
+            {grp.title}
+          </span>
+          <p class="mt-2 text-xs text-[#586E65]">{grp.desc}</p>
+        </div>
+      </div>
+
+      <div class="mt-4 overflow-x-auto rounded-xl border border-[#D3DFDA]">
+        <table class="w-full min-w-[680px] border-collapse text-left text-xs">
+          <thead class="bg-[#EAF1EE] text-[#2F453D]">
+            <tr>
+              <th class="px-3 py-2.5 font-semibold whitespace-nowrap">梯队顺位</th>
+              <th class="px-3 py-2.5 font-semibold whitespace-nowrap">服务商</th>
+              <th class="px-3 py-2.5 font-semibold whitespace-nowrap">参数指数</th>
+              <th class="px-3 py-2.5 font-semibold whitespace-nowrap">月付 / 最低单价</th>
+              <th class="px-3 py-2.5 font-semibold whitespace-nowrap">评估说明</th>
+              <th class="px-3 py-2.5 font-semibold whitespace-nowrap">直达</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#D3DFDA] bg-white">
+            {grp.items.map((m, idx) => (
+              <tr class="hover:bg-[#F4F7F6]">
+                <td class="px-3 py-2.5 font-mono font-bold text-[#0F5132] whitespace-nowrap">
+                  #{idx + 1}
+                </td>
+                <td class="px-3 py-2.5 font-semibold text-[#0B1F17] whitespace-nowrap">
+                  <a href={`/reviews/${m.brand.slug}/`} class="hover:text-[#0D9488] hover:underline">
+                    {m.brand.name}
+                  </a>
+                </td>
+                <td class="px-3 py-2.5 font-mono font-bold text-[#0B1F17] whitespace-nowrap">
+                  {m.spec_score.total}/100
+                </td>
+                <td class="px-3 py-2.5 font-mono text-[#2F453D] whitespace-nowrap">
+                  {formatCny(m.primary_monthly_plan?.price ?? null)} · {formatUnitCost(m.lowest_per_gb)}
+                </td>
+                <td class="px-3 py-2.5 text-[#586E65]">
+                  {m.risk.reasons.map((r) => r.label).join('；')}
+                </td>
+                <td class="px-3 py-2.5 whitespace-nowrap">
+                  <AffiliateLink brand={m.brand} label="官网" variant="inline" />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  ))}
+
+  <NeutralityBanner />
+  <ConversionBox />
+</WorkbenchShell>

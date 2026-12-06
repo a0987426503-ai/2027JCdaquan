@@ -1,0 +1,8 @@
+{
+  "name": "jichangdaquan-2027",
+  "compatibility_date": "2026-12-06",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash"
+  }
+}

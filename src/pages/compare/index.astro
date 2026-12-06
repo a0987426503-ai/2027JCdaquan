@@ -1,0 +1,106 @@
+---
+import WorkbenchShell from '../../layouts/WorkbenchShell.astro';
+import NeutralityBanner from '../../components/NeutralityBanner.astro';
+import ConversionBox from '../../components/ConversionBox.astro';
+import { comparisonMatrix, evalByProviderId, workbenchSite } from '../../lib/repository.ts';
+
+const baseUrl = workbenchSite.base_url.replace(/\/$/, '');
+const pageTitle = `1v1 方案横向对比中心 ${workbenchSite.default_year}：${comparisonMatrix.length} 组实证对照`;
+const pageDescription = `${workbenchSite.default_year} 年基于主推锚点自动生成的 ${comparisonMatrix.length} 组去重 1v1 横向对比，严格遵循字母序去重规则。`;
+
+const breadcrumbs = [
+  { name: '首页总览', href: '/' },
+  { name: '1v1 横向对比' },
+];
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: pageTitle,
+    description: pageDescription,
+    url: `${baseUrl}/compare/`,
+    dateModified: workbenchSite.data_updated_at,
+  },
+];
+---
+
+<WorkbenchShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/compare/"
+  breadcrumbs={breadcrumbs}
+  schemas={schemas}
+>
+  <section class="rounded-2xl border border-[#D3DFDA] bg-white p-6">
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+      <span class="rounded-md bg-[#0F5132] px-2.5 py-1 font-semibold text-white whitespace-nowrap">
+        {workbenchSite.default_year} · {comparisonMatrix.length} 组去重对比
+      </span>
+      <span class="font-mono text-[#586E65] whitespace-nowrap">
+        更新：{workbenchSite.data_updated_at}
+      </span>
+    </div>
+    <h1 class="mt-3 text-2xl font-bold tracking-tight text-[#0B1F17] sm:text-3xl">
+      {pageTitle}
+    </h1>
+    <p class="mt-2 text-sm text-[#2F453D]">
+      围绕 6 家主推品牌匹配相近价位与同架构候选品牌，严格采用字母序生成唯一对比路径，杜绝重复页面。
+    </p>
+  </section>
+
+  <section class="grid gap-4 md:grid-cols-2">
+    {comparisonMatrix.map((pair) => {
+      const a = evalByProviderId.get(pair.brand_a_id)!;
+      const b = evalByProviderId.get(pair.brand_b_id)!;
+      return (
+        <article class="flex flex-col justify-between rounded-2xl border border-[#D3DFDA] bg-white p-5">
+          <div>
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-1.5">
+                {(pair.brand_a_id === 'huanqiuti' || pair.brand_b_id === 'huanqiuti') && (
+                  <span class="rounded bg-[#0F5132] px-2 py-0.5 font-mono text-[10px] font-bold text-white whitespace-nowrap">
+                    #1 基准对决
+                  </span>
+                )}
+                <span class="font-mono text-[#586E65] whitespace-nowrap">{pair.slug}</span>
+              </div>
+              <span class="rounded-md bg-[#E6F4F1] px-2 py-0.5 font-mono font-semibold text-[#0F5132] whitespace-nowrap">
+                匹配度 {pair.similarity_score}%
+              </span>
+            </div>
+            <h2 class="mt-2.5 text-lg font-bold text-[#0B1F17]">
+              <a href={`/compare/${pair.slug}/`} class="hover:text-[#0F5132] hover:underline">
+                {pair.brand_a_name} vs {pair.brand_b_name}
+              </a>
+            </h2>
+            <p class="mt-1.5 text-xs text-[#2F453D]">
+              匹配依据：{pair.match_reasons.join(' · ')}
+            </p>
+            <div class="mt-3 grid grid-cols-2 gap-3 rounded-xl border border-[#D3DFDA] bg-[#F4F7F6] p-3 text-xs">
+              <div>
+                <div class="font-semibold text-[#0B1F17]">{a.brand.name}</div>
+                <div class="text-[#586E65]">指数 {a.spec_score.total}/100 · 月付 {a.primary_monthly_plan?.price ?? '—'}元</div>
+              </div>
+              <div>
+                <div class="font-semibold text-[#0B1F17]">{b.brand.name}</div>
+                <div class="text-[#586E65]">指数 {b.spec_score.total}/100 · 月付 {b.primary_monthly_plan?.price ?? '—'}元</div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 flex items-center justify-end border-t border-[#D3DFDA] pt-3">
+            <a
+              href={`/compare/${pair.slug}/`}
+              class="inline-flex items-center rounded-lg bg-[#0F5132] px-3.5 py-1.5 text-xs font-semibold text-white whitespace-nowrap hover:bg-[#0B3D26]"
+            >
+              进入完整并排对照 →
+            </a>
+          </div>
+        </article>
+      );
+    })}
+  </section>
+
+  <NeutralityBanner compact />
+  <ConversionBox />
+</WorkbenchShell>

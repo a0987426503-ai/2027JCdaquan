@@ -1,0 +1,157 @@
+---
+import WorkbenchShell from '../../layouts/WorkbenchShell.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import NeutralityBanner from '../../components/NeutralityBanner.astro';
+import ConversionBox from '../../components/ConversionBox.astro';
+import { comparisonMatrix, evalByProviderId, workbenchSite } from '../../lib/repository.ts';
+import { formatCny, formatUnitCost } from '../../lib/evaluator.ts';
+import type { MatchPair } from '../../types/domain.ts';
+
+export function getStaticPaths() {
+  return comparisonMatrix.map((pair) => ({
+    params: { pair: pair.slug },
+    props: { pair },
+  }));
+}
+
+interface Props {
+  pair: MatchPair;
+}
+
+const { pair } = Astro.props;
+const a = evalByProviderId.get(pair.brand_a_id)!;
+const b = evalByProviderId.get(pair.brand_b_id)!;
+const baseUrl = workbenchSite.base_url.replace(/\/$/, '');
+
+const pageTitle = `${pair.brand_a_name} vs ${pair.brand_b_name} 对比 ${workbenchSite.default_year}：套餐、单价与规格对照`;
+const pageDescription = `${workbenchSite.default_year} 年 ${pair.brand_a_name} 与 ${pair.brand_b_name} 实证并排对比：参数指数 ${a.spec_score.total} vs ${b.spec_score.total}，逐项核对月付门槛、年付月均、每 GB 单价与专线协议。`;
+
+const breadcrumbs = [
+  { name: '首页总览', href: '/' },
+  { name: '1v1 横向对比', href: '/compare/' },
+  { name: `${pair.brand_a_name} vs ${pair.brand_b_name}` },
+];
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: pageTitle,
+    description: pageDescription,
+    datePublished: workbenchSite.data_updated_at,
+    dateModified: workbenchSite.data_updated_at,
+    mainEntityOfPage: `${baseUrl}/compare/${pair.slug}/`,
+  },
+];
+
+// Place huanqiuti card and table column first visually when included in the pair
+const displayPairCards = b.brand.id === 'huanqiuti' ? [b, a] : [a, b];
+const [colFirst, colSecond] = displayPairCards;
+
+const compareMetrics = [
+  { label: '参数总指数', aVal: `${colFirst.spec_score.total} / 100`, bVal: `${colSecond.spec_score.total} / 100` },
+  { label: '稳健梯队', aVal: colFirst.risk.tier_label, bVal: colSecond.risk.tier_label },
+  { label: '上线年份', aVal: colFirst.brand.launched_year ? `${colFirst.brand.launched_year} 年` : '官网实时档案', bVal: colSecond.brand.launched_year ? `${colSecond.brand.launched_year} 年` : '官网实时档案' },
+  { label: '线路架构', aVal: colFirst.brand.line_type_raw, bVal: colSecond.brand.line_type_raw },
+  { label: '支持协议', aVal: colFirst.brand.protocols_raw, bVal: colSecond.brand.protocols_raw },
+  {
+    label: '主推月付',
+    aVal: colFirst.primary_monthly_plan ? `${colFirst.primary_monthly_plan.price}元/${colFirst.primary_monthly_plan.data_gb}GB` : '以官网为准',
+    bVal: colSecond.primary_monthly_plan ? `${colSecond.primary_monthly_plan.price}元/${colSecond.primary_monthly_plan.data_gb}GB` : '以官网为准',
+  },
+  {
+    label: '最低月均折合',
+    aVal: colFirst.lowest_monthly_equiv !== null ? `${colFirst.lowest_monthly_equiv.toFixed(2)} 元/月` : '灵活月付',
+    bVal: colSecond.lowest_monthly_equiv !== null ? `${colSecond.lowest_monthly_equiv.toFixed(2)} 元/月` : '灵活月付',
+  },
+  { label: '最低每 GB 单价', aVal: formatUnitCost(colFirst.lowest_per_gb), bVal: formatUnitCost(colSecond.lowest_per_gb) },
+  { label: '最低起付门槛', aVal: formatCny(colFirst.min_payable_price), bVal: formatCny(colSecond.min_payable_price) },
+  { label: '专属优惠码', aVal: colFirst.brand.promo_code ?? '官网直惠', bVal: colSecond.brand.promo_code ?? '官网直惠' },
+];
+---
+
+<WorkbenchShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath={`/compare/${pair.slug}/`}
+  ogType="article"
+  breadcrumbs={breadcrumbs}
+  schemas={schemas}
+>
+  <slot name="head" slot="head">
+    <meta property="article:published_time" content={workbenchSite.data_updated_at} />
+    <meta property="article:modified_time" content={workbenchSite.data_updated_at} />
+  </slot>
+
+  <section class="rounded-2xl border border-[#D3DFDA] bg-white p-6">
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+      <span class="rounded-md bg-[#0F5132] px-2.5 py-1 font-semibold text-white whitespace-nowrap">
+        1v1 参数并排核对 · {workbenchSite.default_year}
+      </span>
+      <span class="font-mono text-[#586E65] whitespace-nowrap">
+        匹配依据：{pair.match_reasons.join(' / ')}
+      </span>
+    </div>
+    <h1 class="mt-3 text-2xl font-bold tracking-tight text-[#0B1F17] sm:text-3xl">
+      {pageTitle}
+    </h1>
+    <div class="mt-4 grid gap-4 md:grid-cols-2">
+      {displayPairCards.map((item) => (
+        <div class="flex flex-col justify-between rounded-xl border border-[#D3DFDA] bg-[#F4F7F6] p-4">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                {item.brand.id === 'huanqiuti' && (
+                  <span class="rounded bg-[#0F5132] px-2 py-0.5 font-mono text-[10px] font-bold text-white whitespace-nowrap">
+                    #1 基准首选
+                  </span>
+                )}
+                <h2 class="text-lg font-bold text-[#0B1F17]">{item.brand.name}</h2>
+              </div>
+              <span class="font-mono text-xs font-bold text-[#0F5132] whitespace-nowrap">
+                {item.spec_score.total}/100 分
+              </span>
+            </div>
+            <p class="mt-1.5 text-xs leading-relaxed text-[#2F453D]">{item.brand.positive_summary}</p>
+          </div>
+          <div class="mt-3 flex flex-wrap items-center gap-2">
+            <a
+              href={`/reviews/${item.brand.slug}/`}
+              class="rounded-lg border border-[#D3DFDA] bg-white px-3 py-1.5 text-xs font-semibold text-[#0B1F17] whitespace-nowrap hover:border-[#0F5132]"
+            >
+              阅读评测
+            </a>
+            <AffiliateLink brand={item.brand} />
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="rounded-2xl border border-[#D3DFDA] bg-white p-5 sm:p-6">
+    <h2 class="text-lg font-bold text-[#0B1F17]">逐项硬参数对照表</h2>
+    <div class="mt-4 overflow-x-auto rounded-xl border border-[#D3DFDA]">
+      <table class="w-full min-w-[600px] border-collapse text-left text-xs">
+        <thead class="bg-[#EAF1EE] text-[#2F453D]">
+          <tr>
+            <th class="px-3.5 py-2.5 font-semibold whitespace-nowrap">对比维度</th>
+            <th class="px-3.5 py-2.5 font-semibold whitespace-nowrap">{colFirst.brand.name}</th>
+            <th class="px-3.5 py-2.5 font-semibold whitespace-nowrap">{colSecond.brand.name}</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#D3DFDA] bg-white">
+          {compareMetrics.map((row) => (
+            <tr class="hover:bg-[#F4F7F6]">
+              <td class="px-3.5 py-2.5 font-semibold text-[#586E65] whitespace-nowrap">{row.label}</td>
+              <td class="px-3.5 py-2.5 font-medium text-[#0B1F17]">{row.aVal}</td>
+              <td class="px-3.5 py-2.5 font-medium text-[#0B1F17]">{row.bVal}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <NeutralityBanner />
+  <ConversionBox excludeBrandId={a.brand.id === 'huanqiuti' ? b.brand.id : a.brand.id} />
+</WorkbenchShell>

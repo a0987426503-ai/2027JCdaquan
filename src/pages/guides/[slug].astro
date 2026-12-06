@@ -1,0 +1,82 @@
+---
+import WorkbenchShell from '../../layouts/WorkbenchShell.astro';
+import ContentArticleView from '../../components/ContentArticleView.astro';
+import {
+  knowledgeArticles,
+  walkthroughGuides,
+  workbenchSite,
+} from '../../lib/repository.ts';
+import { extractArticleBody, extractWalkthroughBody } from '../../lib/article-prose.ts';
+import type { KnowledgeArticle, WalkthroughGuide } from '../../types/domain.ts';
+
+export function getStaticPaths() {
+  const fromArticles = knowledgeArticles.map((item) => ({
+    params: { slug: item.slug },
+    props: { kind: 'article' as const, item },
+  }));
+  const fromWalkthroughs = walkthroughGuides.map((item) => ({
+    params: { slug: item.slug },
+    props: { kind: 'tutorial' as const, item },
+  }));
+  return [...fromArticles, ...fromWalkthroughs];
+}
+
+type Props =
+  | { kind: 'article'; item: KnowledgeArticle }
+  | { kind: 'tutorial'; item: WalkthroughGuide };
+
+const props = Astro.props;
+const baseUrl = workbenchSite.base_url.replace(/\/$/, '');
+
+const title = props.item.title;
+const summary = props.item.summary;
+const updatedAt = props.item.updated_at;
+const badge = props.kind === 'article' ? props.item.category : '实操手册';
+const keywords = props.item.target_keywords;
+const body =
+  props.kind === 'article'
+    ? extractArticleBody(props.item)
+    : extractWalkthroughBody(props.item);
+
+const breadcrumbs = [
+  { name: '首页总览', href: '/' },
+  { name: '技术指南', href: '/guides/' },
+  { name: title },
+];
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: title,
+    description: summary,
+    datePublished: updatedAt,
+    dateModified: updatedAt,
+    mainEntityOfPage: `${baseUrl}/guides/${props.item.slug}/`,
+    author: { '@type': 'Organization', name: workbenchSite.site_name },
+  },
+];
+---
+
+<WorkbenchShell
+  title={title}
+  description={summary}
+  canonicalPath={`/guides/${props.item.slug}/`}
+  ogType="article"
+  breadcrumbs={breadcrumbs}
+  schemas={schemas}
+>
+  <slot name="head" slot="head">
+    <meta property="article:published_time" content={updatedAt} />
+    <meta property="article:modified_time" content={updatedAt} />
+  </slot>
+
+  <ContentArticleView
+    badge={badge}
+    title={title}
+    summary={summary}
+    updatedAt={updatedAt}
+    keywords={keywords}
+    body={body}
+  />
+</WorkbenchShell>

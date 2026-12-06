@@ -1,0 +1,55 @@
+---
+import { workbenchSite } from '../lib/repository.ts';
+import type { CrumbLink, JsonLdRecord } from '../types/domain.ts';
+
+interface Props {
+  breadcrumbs?: CrumbLink[];
+  schemas?: JsonLdRecord[];
+  pageUrl: string;
+}
+
+const { breadcrumbs = [], schemas = [], pageUrl } = Astro.props;
+const base = workbenchSite.base_url.replace(/\/$/, '');
+
+const siteSchema: JsonLdRecord = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: workbenchSite.site_name,
+  url: `${base}/`,
+  inLanguage: workbenchSite.language,
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: `${base}/search/?q={search_term_string}`,
+    'query-input': 'required name=search_term_string',
+  },
+};
+
+const breadcrumbSchema: JsonLdRecord | null =
+  breadcrumbs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbs.map((crumb, idx) => {
+          const node: JsonLdRecord = {
+            '@type': 'ListItem',
+            position: idx + 1,
+            name: crumb.name,
+          };
+          if (crumb.href) {
+            node.item = crumb.href.startsWith('http')
+              ? crumb.href
+              : `${base}${crumb.href.startsWith('/') ? crumb.href : `/${crumb.href}`}`;
+          } else {
+            node.item = pageUrl;
+          }
+          return node;
+        }),
+      }
+    : null;
+
+const allSchemas = [siteSchema, ...(breadcrumbSchema ? [breadcrumbSchema] : []), ...schemas];
+---
+
+{allSchemas.map((item) => (
+  <script type="application/ld+json" set:html={JSON.stringify(item)} />
+))}

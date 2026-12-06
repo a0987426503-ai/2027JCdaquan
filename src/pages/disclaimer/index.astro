@@ -1,0 +1,48 @@
+---
+import WorkbenchShell from '../../layouts/WorkbenchShell.astro';
+import NeutralityBanner from '../../components/NeutralityBanner.astro';
+import ConversionBox from '../../components/ConversionBox.astro';
+import { workbenchSite } from '../../lib/repository.ts';
+
+const baseUrl = workbenchSite.base_url.replace(/\/$/, '');
+const pageTitle = `中立与免责声明 - ${workbenchSite.site_name}`;
+const pageDescription = `${workbenchSite.site_name} 的数据中立口径、商业推广链接披露及使用合规与免责说明。`;
+
+const breadcrumbs = [
+  { name: '首页总览', href: '/' },
+  { name: '免责声明' },
+];
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: pageTitle,
+    description: pageDescription,
+    url: `${baseUrl}/disclaimer/`,
+    dateModified: workbenchSite.data_updated_at,
+  },
+];
+---
+
+<WorkbenchShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/disclaimer/"
+  breadcrumbs={breadcrumbs}
+  schemas={schemas}
+>
+  <section class="rounded-2xl border border-[#D3DFDA] bg-white p-6 space-y-3">
+    <h1 class="text-2xl font-bold text-[#0B1F17] sm:text-3xl">{pageTitle}</h1>
+    <p class="text-sm text-[#2F453D]">{workbenchSite.disclosure.footer_disclaimer}。</p>
+    <p class="text-xs leading-relaxed text-[#586E65]">
+      {workbenchSite.disclosure.affiliate_disclosure} {workbenchSite.disclosure.methodology_note}
+    </p>
+    <p class="text-xs leading-relaxed text-[#586E65]">
+      各服务商实际资费、节点在线情况与优惠码有效期可能随运营调整而变动，最终请以目标官网支付前实时展示为准。
+    </p>
+  </section>
+
+  <NeutralityBanner />
+  <ConversionBox />
+</WorkbenchShell>

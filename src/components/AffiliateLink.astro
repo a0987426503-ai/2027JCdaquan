@@ -1,0 +1,49 @@
+---
+import { providerBySlug } from '../lib/repository.ts';
+import type { RawProviderRecord } from '../types/domain.ts';
+
+interface Props {
+  brand?: RawProviderRecord;
+  slug?: string;
+  label?: string;
+  variant?: 'primary' | 'secondary' | 'inline';
+  class?: string;
+}
+
+const {
+  brand,
+  slug,
+  label,
+  variant = 'primary',
+  class: extraClass = '',
+} = Astro.props;
+
+const resolvedBrand = brand ?? (slug ? providerBySlug.get(slug) : undefined);
+if (!resolvedBrand) {
+  throw new Error(`AffiliateLink: missing valid brand or slug (${slug ?? 'undefined'}).`);
+}
+
+// 100% preserve original affiliate_url, # hash, query params, promo code, and exact casing
+const rawAffiliateUrl = resolvedBrand.affiliate_url;
+const buttonText = label ?? `访问 ${resolvedBrand.name} 官网`;
+
+const variantClasses: Record<NonNullable<Props['variant']>, string> = {
+  primary:
+    'inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#0F5132] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0B3D26] focus:outline-none focus:ring-2 focus:ring-[#0D9488] focus:ring-offset-1',
+  secondary:
+    'inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[#0D9488]/40 bg-[#E6F4F1] px-3.5 py-2 text-xs font-semibold text-[#0F5132] transition-colors hover:border-[#0F5132] hover:bg-[#D5ECE7]',
+  inline:
+    'inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-semibold text-[#0D9488] underline decoration-[#0D9488]/40 underline-offset-4 hover:text-[#0F5132]',
+};
+---
+
+<a
+  href={rawAffiliateUrl}
+  target="_blank"
+  rel="nofollow sponsored noopener noreferrer"
+  data-affiliate-brand={resolvedBrand.id}
+  class={`${variantClasses[variant]} ${extraClass}`.trim()}
+>
+  <span class="whitespace-nowrap">{buttonText}</span>
+  <span aria-hidden="true" class="text-[11px] opacity-80">↗</span>
+</a>

@@ -1,0 +1,64 @@
+---
+import WorkbenchShell from '../../layouts/WorkbenchShell.astro';
+import ContentArticleView from '../../components/ContentArticleView.astro';
+import { clientGuides, workbenchSite } from '../../lib/repository.ts';
+import { extractClientBody } from '../../lib/article-prose.ts';
+import type { ClientAppGuide } from '../../types/domain.ts';
+
+export function getStaticPaths() {
+  return clientGuides.map((client) => ({
+    params: { slug: client.slug },
+    props: { client },
+  }));
+}
+
+interface Props {
+  client: ClientAppGuide;
+}
+
+const { client } = Astro.props;
+const baseUrl = workbenchSite.base_url.replace(/\/$/, '');
+const pageTitle = client.title;
+
+const breadcrumbs = [
+  { name: '首页总览', href: '/' },
+  { name: '客户端适配库', href: '/clients/' },
+  { name: client.name },
+];
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: pageTitle,
+    description: client.summary,
+    datePublished: client.updated_at,
+    dateModified: client.updated_at,
+    mainEntityOfPage: `${baseUrl}/clients/${client.slug}/`,
+    author: { '@type': 'Organization', name: workbenchSite.site_name },
+  },
+];
+---
+
+<WorkbenchShell
+  title={pageTitle}
+  description={client.summary}
+  canonicalPath={`/clients/${client.slug}/`}
+  ogType="article"
+  breadcrumbs={breadcrumbs}
+  schemas={schemas}
+>
+  <slot name="head" slot="head">
+    <meta property="article:published_time" content={client.updated_at} />
+    <meta property="article:modified_time" content={client.updated_at} />
+  </slot>
+
+  <ContentArticleView
+    badge={`客户端 · ${client.platforms.join(' / ')}`}
+    title={pageTitle}
+    summary={client.summary}
+    updatedAt={client.updated_at}
+    keywords={client.target_keywords}
+    body={extractClientBody(client)}
+  />
+</WorkbenchShell>

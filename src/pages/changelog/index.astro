@@ -1,0 +1,50 @@
+---
+import WorkbenchShell from '../../layouts/WorkbenchShell.astro';
+import NeutralityBanner from '../../components/NeutralityBanner.astro';
+import ConversionBox from '../../components/ConversionBox.astro';
+import { catalogOverview, workbenchSite } from '../../lib/repository.ts';
+
+const baseUrl = workbenchSite.base_url.replace(/\/$/, '');
+const pageTitle = `${workbenchSite.default_year} 数据更新日志 - ${workbenchSite.site_name}`;
+const pageDescription = `${workbenchSite.site_name} 底层 SSOT 数据建档、计算引擎校验与页面更新历史记录。`;
+
+const breadcrumbs = [
+  { name: '首页总览', href: '/' },
+  { name: '更新日志' },
+];
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: pageTitle,
+    description: pageDescription,
+    url: `${baseUrl}/changelog/`,
+    dateModified: workbenchSite.data_updated_at,
+  },
+];
+---
+
+<WorkbenchShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/changelog/"
+  breadcrumbs={breadcrumbs}
+  schemas={schemas}
+>
+  <section class="rounded-2xl border border-[#D3DFDA] bg-white p-6 space-y-4">
+    <h1 class="text-2xl font-bold text-[#0B1F17] sm:text-3xl">{pageTitle}</h1>
+    <div class="rounded-xl border border-[#D3DFDA] bg-[#F4F7F6] p-4 text-xs space-y-1.5">
+      <div class="flex items-center justify-between">
+        <strong class="text-sm text-[#0F5132]">{workbenchSite.data_updated_at} · 2027 首轮基线归档</strong>
+        <span class="rounded bg-[#E6F4F1] px-2 py-0.5 font-mono text-[#0F5132]">v1.0.0</span>
+      </div>
+      <p class="text-[#2F453D]">
+        完成全库 {catalogOverview.total_brands} 家服务商、{catalogOverview.total_plans} 档公开套餐的核验建档，启用变体 C 独立冷霜工作台骨架与 6 维实证排行引擎，并通过全站零旧年份残留与零死链质检。
+      </p>
+    </div>
+  </section>
+
+  <NeutralityBanner compact />
+  <ConversionBox />
+</WorkbenchShell>

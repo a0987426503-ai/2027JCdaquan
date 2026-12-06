@@ -1,0 +1,129 @@
+---
+import WorkbenchShell from '../../layouts/WorkbenchShell.astro';
+import {
+  clientGuides,
+  evaluatedCatalog,
+  knowledgeArticles,
+  scenarioTopics,
+  troubleshootNotes,
+  walkthroughGuides,
+  workbenchSite,
+} from '../../lib/repository.ts';
+
+const pageTitle = `站内参数检索 ${workbenchSite.default_year}`;
+const pageDescription = `检索全库服务商、优惠码、选型专题、技术指南、客户端与排障手册。`;
+
+const searchRecords = [
+  ...evaluatedCatalog.map((m) => ({
+    kind: '服务商评测',
+    title: `${m.brand.name}（${m.brand.line_type_raw} · ${m.brand.protocols_raw}）`,
+    desc: `${m.brand.positive_summary} · 优惠码：${m.brand.promo_code ?? '官网直惠'} · 指数 ${m.spec_score.total}/100`,
+    href: `/reviews/${m.brand.slug}/`,
+    tokens: `${m.brand.name} ${m.brand.slug} ${m.brand.promo_code ?? ''} ${m.brand.line_type_raw} ${m.brand.protocols_raw}`.toLowerCase(),
+  })),
+  ...scenarioTopics.map((t) => ({
+    kind: '选型专题',
+    title: t.title,
+    desc: t.summary,
+    href: `/recommend/${t.slug}/`,
+    tokens: `${t.title} ${t.slug} ${t.target_keywords.join(' ')}`.toLowerCase(),
+  })),
+  ...clientGuides.map((c) => ({
+    kind: '客户端',
+    title: c.name,
+    desc: `${c.platforms.join(' / ')} · ${c.summary}`,
+    href: `/clients/${c.slug}/`,
+    tokens: `${c.name} ${c.aliases.join(' ')} ${c.platforms.join(' ')} ${c.supported_protocols.join(' ')}`.toLowerCase(),
+  })),
+  ...knowledgeArticles.map((a) => ({
+    kind: '技术指南',
+    title: a.title,
+    desc: a.summary,
+    href: `/guides/${a.slug}/`,
+    tokens: `${a.title} ${a.category} ${a.target_keywords.join(' ')}`.toLowerCase(),
+  })),
+  ...walkthroughGuides.map((g) => ({
+    kind: '配置教程',
+    title: g.title,
+    desc: g.summary,
+    href: `/guides/${g.slug}/`,
+    tokens: `${g.title} ${g.target_keywords.join(' ')}`.toLowerCase(),
+  })),
+  ...troubleshootNotes.map((i) => ({
+    kind: '故障排查',
+    title: i.title,
+    desc: i.summary,
+    href: `/issues/${i.slug}/`,
+    tokens: `${i.title} ${i.category} ${i.summary}`.toLowerCase(),
+  })),
+];
+
+const breadcrumbs = [
+  { name: '首页总览', href: '/' },
+  { name: '站内参数检索' },
+];
+---
+
+<WorkbenchShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/search/"
+  breadcrumbs={breadcrumbs}
+  noindex={true}
+>
+  <section class="rounded-2xl border border-[#D3DFDA] bg-white p-6">
+    <h1 class="text-2xl font-bold text-[#0B1F17] sm:text-3xl">{pageTitle}</h1>
+    <p class="mt-1.5 text-xs text-[#586E65]">
+      输入品牌名称、优惠码（如 HQ66）、协议（VLESS / Trojan）或客户端关键词实时过滤（本页已配置 noindex）。
+    </p>
+    <div class="mt-4 flex flex-wrap gap-2">
+      <input
+        id="c-search-box"
+        type="search"
+        placeholder="输入关键词检索..."
+        class="min-w-[240px] flex-1 rounded-xl border border-[#D3DFDA] bg-[#F4F7F6] px-4 py-2.5 text-sm text-[#0B1F17] focus:border-[#0D9488] focus:bg-white focus:outline-none"
+      />
+    </div>
+  </section>
+
+  <section id="c-search-results" class="grid gap-3 md:grid-cols-2">
+    {searchRecords.map((item) => (
+      <a
+        href={item.href}
+        data-search-card
+        data-tokens={item.tokens}
+        class="block rounded-xl border border-[#D3DFDA] bg-white p-4 transition-colors hover:border-[#0D9488]"
+      >
+        <span class="rounded bg-[#E6F4F1] px-2 py-0.5 text-[10px] font-semibold text-[#0F5132] whitespace-nowrap">
+          {item.kind}
+        </span>
+        <h2 class="mt-2 text-sm font-bold text-[#0B1F17]">{item.title}</h2>
+        <p class="mt-1 text-xs text-[#586E65]">{item.desc}</p>
+      </a>
+    ))}
+  </section>
+</WorkbenchShell>
+
+<script is:inline>
+  (() => {
+    const input = document.getElementById('c-search-box');
+    const cards = Array.from(document.querySelectorAll('[data-search-card]'));
+    if (!(input instanceof HTMLInputElement)) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const initial = params.get('q') ?? '';
+    if (initial) input.value = initial;
+
+    function runFilter() {
+      const q = input.value.trim().toLowerCase();
+      for (const card of cards) {
+        if (!(card instanceof HTMLElement)) continue;
+        const tokens = card.dataset.tokens ?? '';
+        card.style.display = !q || tokens.includes(q) ? '' : 'none';
+      }
+    }
+
+    runFilter();
+    input.addEventListener('input', runFilter);
+  })();
+</script>

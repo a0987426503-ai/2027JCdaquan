@@ -1,0 +1,146 @@
+---
+import AffiliateLink from './AffiliateLink.astro';
+import {
+  evaluatedCatalog,
+  featuredEvaluations,
+  scenarioTopics,
+  workbenchSite,
+} from '../lib/repository.ts';
+import type { ProviderEvaluation } from '../types/domain.ts';
+
+interface Props {
+  excludeBrandId?: string;
+  topicSlugs?: string[];
+  heading?: string;
+}
+
+const {
+  excludeBrandId,
+  topicSlugs = ['veteran', 'budget', 'iepl'],
+  heading = workbenchSite.workbench_meta.next_step_heading,
+} = Astro.props;
+
+const anchorItem: ProviderEvaluation =
+  featuredEvaluations.find((item) => item.brand.id !== excludeBrandId) ??
+  featuredEvaluations[0];
+
+const targetPrice = anchorItem.primary_monthly_plan?.price ?? 20;
+
+const peerItems = evaluatedCatalog
+  .filter(
+    (item) =>
+      item.brand.id !== excludeBrandId &&
+      item.brand.id !== anchorItem.brand.id &&
+      item.primary_monthly_plan !== null,
+  )
+  .sort((a, b) => {
+    const da = Math.abs((a.primary_monthly_plan?.price ?? 999) - targetPrice);
+    const db = Math.abs((b.primary_monthly_plan?.price ?? 999) - targetPrice);
+    return da !== db ? da - db : b.spec_score.total - a.spec_score.total;
+  })
+  .slice(0, 2);
+
+const pickedTopics = scenarioTopics
+  .filter((t) => topicSlugs.includes(t.slug))
+  .slice(0, 3);
+const finalTopics = pickedTopics.length >= 2 ? pickedTopics : scenarioTopics.slice(0, 3);
+---
+
+<section
+  aria-label={heading}
+  class="rounded-2xl border border-[#D3DFDA] bg-white p-5 sm:p-6"
+>
+  <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#D3DFDA] pb-3">
+    <div>
+      <h2 class="text-lg font-bold text-[#0B1F17]">{heading}</h2>
+      <p class="mt-0.5 text-xs text-[#586E65]">
+        {workbenchSite.workbench_meta.next_step_subheading}
+      </p>
+    </div>
+    <a
+      href="/providers/"
+      class="text-xs font-semibold text-[#0D9488] whitespace-nowrap hover:text-[#0F5132] hover:underline"
+    >
+      查看全库 20 家索引 →
+    </a>
+  </div>
+
+  <div class="mt-4 grid gap-4 md:grid-cols-3">
+    {[anchorItem, ...peerItems].map((item, idx) => (
+      <div class="flex flex-col justify-between rounded-xl border border-[#D3DFDA] bg-[#F4F7F6] p-4">
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="rounded bg-[#E6F4F1] px-2 py-0.5 text-[11px] font-semibold text-[#0F5132] whitespace-nowrap">
+              {idx === 0 ? '主推锚点' : '相近价位备选'}
+            </span>
+            <span class="font-mono text-xs font-semibold text-[#586E65] whitespace-nowrap">
+              {item.spec_score.total}/100 分
+            </span>
+          </div>
+          <h3 class="mt-2 text-base font-bold text-[#0B1F17]">
+            <a
+              href={`/reviews/${item.brand.slug}/`}
+              class="hover:text-[#0F5132] hover:underline underline-offset-4"
+            >
+              {item.brand.name}
+            </a>
+          </h3>
+          <p class="mt-1 text-xs text-[#2F453D]">
+            {item.primary_monthly_plan
+              ? `月付 ${item.primary_monthly_plan.price} 元 / ${item.primary_monthly_plan.data_gb}GB`
+              : item.brand.plans_summary}
+          </p>
+          <p class="mt-1 text-xs text-[#586E65]">
+            {item.brand.line_type_raw} · {item.risk.tier_label}
+          </p>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center gap-2">
+          <a
+            href={`/reviews/${item.brand.slug}/`}
+            class="inline-flex shrink-0 items-center whitespace-nowrap rounded-lg border border-[#D3DFDA] bg-white px-3 py-1.5 text-xs font-semibold text-[#0B1F17] hover:border-[#0F5132] hover:text-[#0F5132]"
+          >
+            评测详情
+          </a>
+          <AffiliateLink brand={item.brand} label="前往官网" variant="secondary" class="!px-3 !py-1.5" />
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#D3DFDA] pt-4 text-xs">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-[#586E65] whitespace-nowrap">工作台直达：</span>
+      <a
+        href="/ranking/"
+        class="rounded-md border border-[#D3DFDA] bg-[#F4F7F6] px-2.5 py-1 font-medium text-[#0B1F17] whitespace-nowrap hover:border-[#0D9488] hover:text-[#0F5132]"
+      >
+        6 维度参数榜
+      </a>
+      <a
+        href="/compare/"
+        class="rounded-md border border-[#D3DFDA] bg-[#F4F7F6] px-2.5 py-1 font-medium text-[#0B1F17] whitespace-nowrap hover:border-[#0D9488] hover:text-[#0F5132]"
+      >
+        1v1 横向对比
+      </a>
+      <a
+        href="/tier-list/"
+        class="rounded-md border border-[#D3DFDA] bg-[#F4F7F6] px-2.5 py-1 font-medium text-[#0B1F17] whitespace-nowrap hover:border-[#0D9488] hover:text-[#0F5132]"
+      >
+        稳健梯队墙
+      </a>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-[#586E65] whitespace-nowrap">延伸专题：</span>
+      {finalTopics.map((topic) => (
+        <a
+          href={`/recommend/${topic.slug}/`}
+          class="rounded-md bg-[#E6F4F1] px-2.5 py-1 font-medium text-[#0F5132] whitespace-nowrap hover:bg-[#D5ECE7]"
+        >
+          {topic.title.replace(/^2027\s*/, '')}
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
