@@ -271,13 +271,14 @@ function main() {
     'sitemap-topics.xml',
     'sitemap-guides.xml',
   ];
+  const requiredIndexRefs = ['sitemap-0.xml', ...subSitemaps];
   for (const idxName of ['sitemap.xml', 'sitemap-index.xml']) {
     const p = path.join(DIST_DIR, idxName);
     if (!fs.existsSync(p)) {
       fail('SITEMAP', `缺少 dist/${idxName}`);
     } else {
       const idxXml = fs.readFileSync(p, 'utf8');
-      for (const sm of subSitemaps) {
+      for (const sm of requiredIndexRefs) {
         if (!idxXml.includes(`${baseUrl}/${sm}`)) {
           fail('SITEMAP', `${idxName} 缺失 ${sm}`);
         }
@@ -286,10 +287,11 @@ function main() {
   }
 
   const sitemapRoutes = new Set();
+  const sitemap0Routes = new Set();
   const guidesSitemapRoutes = new Set();
   const compareSlugs = new Set();
 
-  for (const sm of subSitemaps) {
+  for (const sm of ['sitemap-0.xml', ...subSitemaps]) {
     const p = path.join(DIST_DIR, sm);
     if (!fs.existsSync(p)) {
       fail('SITEMAP', `缺少 dist/${sm}`);
@@ -298,13 +300,20 @@ function main() {
     const xml = fs.readFileSync(p, 'utf8');
     const locs = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => unescapeAttr(m[1].trim()));
     if (locs.length === 0) fail('SITEMAP', `${sm} 为空`);
+    if (sm === 'sitemap-0.xml' && locs.length < 20) {
+      fail('SITEMAP', `sitemap-0.xml URL 数量过少 (${locs.length} < 20)`);
+    }
     for (const loc of locs) {
       if (!loc.startsWith(baseUrl)) {
         fail('SITEMAP', `${sm} 域名不匹配: ${loc}`);
         continue;
       }
       const route = loc.slice(baseUrl.length) || '/';
-      sitemapRoutes.add(route);
+      if (sm === 'sitemap-0.xml') {
+        sitemap0Routes.add(route);
+      } else {
+        sitemapRoutes.add(route);
+      }
       if (sm === 'sitemap-guides.xml') guidesSitemapRoutes.add(route);
       if (!fs.existsSync(routeToFile(route))) {
         fail('SITEMAP', `${sm} 指向不存在的构建文件: ${route}`);
@@ -435,10 +444,21 @@ function main() {
         }
       }
       if (!sitemapRoutes.has(route)) {
-        fail('SITEMAP_COVERAGE', `可索引页 ${route} 未收录于 Sitemap`);
+        fail('SITEMAP_COVERAGE', `可索引页 ${route} 未收录于分片 Sitemap`);
       }
-    } else if (sitemapRoutes.has(route)) {
-      fail('SITEMAP_NOINDEX', `noindex 页面 ${route} 不应出现在 Sitemap`);
+      if (!sitemap0Routes.has(route)) {
+        fail('SITEMAP0_COVERAGE', `可索引页 ${route} 未收录于 dist/sitemap-0.xml`);
+      }
+      if (!feedLinks.has(route)) {
+        fail('FEED_COVERAGE', `可索引页 ${route} 未收录于 dist/feed.xml`);
+      }
+    } else {
+      if (sitemapRoutes.has(route) || sitemap0Routes.has(route)) {
+        fail('SITEMAP_NOINDEX', `noindex 页面 ${route} 不应出现在 Sitemap`);
+      }
+      if (feedLinks.has(route)) {
+        fail('FEED_NOINDEX', `noindex 页面 ${route} 不应出现在 feed.xml`);
+      }
     }
 
     const pub = metaTags.find((a) => a.property === 'article:published_time')?.content;
@@ -607,10 +627,11 @@ function main() {
   console.log(`• HTML 页面总数: ${htmlFiles.length} 页 (可索引: ${indexableRoutes.size}, noindex: ${htmlFiles.length - indexableRoutes.size})`);
   console.log(`• 纯干货文章总数: ${articleList.length} 篇 (Sitemap 收录 ${articleList.length}/${articleList.length}, RSS feed.xml 收录 ${articleList.length}/${articleList.length})`);
   console.log(`• Sitemap 文件清单 (${xmlFiles.length - 1} XML):`);
-  for (const smName of ['sitemap-index.xml', 'sitemap.xml', ...subSitemaps]) {
+  for (const smName of ['sitemap-index.xml', 'sitemap.xml', 'sitemap-0.xml', ...subSitemaps]) {
     const smFull = path.join(DIST_DIR, smName);
     console.log(`  - [EXISTS=${fs.existsSync(smFull)}] ${smFull}`);
   }
+  console.log(`• 全量聚合 Sitemap (sitemap-0.xml): ${sitemap0Routes.size} 条 URL (覆盖可索引页 ${sitemap0Routes.size}/${indexableRoutes.size})`);
   console.log(`• RSS 订阅文件: [EXISTS=${fs.existsSync(feedFile)}] ${feedFile} (有效 <item> 条目 ${feedLinks.size} 条)`);
   console.log(`• IndexNow 推送脚本: [EXISTS=${fs.existsSync(indexNowPath)}] ${indexNowPath}`);
   console.log(`• IndexNow 验证密钥: [EXISTS=${Boolean(indexNowKeyFile && fs.existsSync(path.join(DIST_DIR, indexNowKeyFile)))}] ${path.join(DIST_DIR, indexNowKeyFile)}`);
