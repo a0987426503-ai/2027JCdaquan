@@ -44,7 +44,7 @@ const gradePillMap = {
           <div class="min-w-0 flex-1 space-y-2">
             <div class="flex flex-wrap items-center gap-2">
               <span class="rounded bg-[#0D9488] px-2 py-0.5 font-mono text-xs font-bold text-white whitespace-nowrap">
-                主推 #{item.brand.featured_order}
+                主推 #{item.display_rank}
               </span>
               <h2 class="text-lg font-bold text-[#0B1F17]">
                 <a
@@ -124,7 +124,7 @@ const gradePillMap = {
           href={`/reviews/${item.brand.slug}/`}
           class="inline-flex items-center rounded-md border border-[#D3DFDA] bg-[#F4F7F6] px-2.5 py-1 font-medium text-[#0B1F17] whitespace-nowrap transition-colors hover:border-[#0D9488] hover:text-[#0F5132]"
         >
-          #{item.brand.featured_order} {item.brand.name}
+          #{item.display_rank} {item.brand.name}
         </a>
       ))}
     </div>

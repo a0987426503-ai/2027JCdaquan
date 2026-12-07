@@ -3,25 +3,25 @@
   "persona": "frost-workbench",
   "shuffle_seed": 202703,
   "site_name": "2027机场大全",
-  "site_tagline": "2027 跨境传输协议、专线参数与成本选型工作台",
+  "site_tagline": "2027 稳定高速专线机场推荐、套餐性价比对比与客户端实操指南",
   "domain": "2027jichangdaquan.vip",
   "base_url": "https://2027jichangdaquan.vip",
   "language": "zh-CN",
   "default_year": 2027,
   "data_updated_at": "2027-01-01",
   "workbench_meta": {
-    "badge_text": "2027 实证工作台",
+    "badge_text": "2027 专线实测",
     "nav_home_label": "首页总览",
-    "banner_title": "基准主推焦点",
-    "banner_subtitle": "依据 2027 官方公开资费、专线架构与稳健度规则实时演算",
-    "next_step_heading": "继续选型与横向核对",
-    "next_step_subheading": "直接切入同价位优质备选评测、6 维度排行矩阵或 8 大采购专题",
+    "banner_title": "2027 首推标杆",
+    "banner_subtitle": "依据 2027 年公开资费、专线架构与稳健运营指标动态核算",
+    "next_step_heading": "2027 稳定机场推荐与延伸对比",
+    "next_step_subheading": "直达热门靠谱专线机场评测、6 维实测排行榜与 8 大场景专题",
     "disclosure_title": "中立口径与推广披露声明"
   },
   "disclosure": {
     "neutrality_statement": "本站仅基于公开可核验的套餐标价、流量配额、专线架构、传输协议与运营年份进行量化核算，客观呈现各品牌优势与适用场景。",
     "affiliate_disclosure": "部分直达入口附带推广标识，您通过本站跳转完成购买可能为本站带来佣金收益，但这绝不影响客观参数计算规则与基准排序。",
-    "methodology_note": "全站所有品牌数量、中位数、每 GB 单价、参数指数与稳健梯队均于静态构建期由底层数据动态推导。",
+    "methodology_note": "全站所有品牌数量、中位数、每 GB 单价、综合评分与稳健梯队均于静态构建期由底层数据动态推导。",
     "no_fabrication_policy": "所有延展参数（如实时节点负载、设备并发上限、流媒体及应用解锁表现）均以服务商官网实时公告及本地月付实测体验为准。",
     "footer_disclaimer": "本站仅作公开参数整理与选型参考，不提供任何网络接入服务"
   }

@@ -70,9 +70,39 @@ const {
       </section>
     ))}
 
+    {body.comparisonTable && (
+      <section id="sec-compare" class="rounded-2xl border border-[#D3DFDA] bg-white p-5 sm:p-6">
+        <h2 class="text-lg font-bold text-[#0B1F17]">
+          {body.comparisonTable.caption ?? '结构化技术对比表'}
+        </h2>
+        <div class="mt-3 overflow-x-auto rounded-xl border border-[#D3DFDA]">
+          <table class="w-full min-w-[540px] border-collapse text-left text-xs">
+            <thead class="bg-[#EAF1EE] text-[#2F453D]">
+              <tr>
+                {body.comparisonTable.headers.map((h) => (
+                  <th class="px-3.5 py-2.5 font-semibold whitespace-nowrap">{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#D3DFDA] bg-white">
+              {body.comparisonTable.rows.map((row) => (
+                <tr class="hover:bg-[#F4F7F6]">
+                  {row.map((cell, ci) => (
+                    <td class={`px-3.5 py-2.5 ${ci === 0 ? 'font-semibold text-[#0B1F17] whitespace-nowrap' : 'text-[#2F453D]'}`}>
+                      {cell}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    )}
+
     {body.steps.length > 0 && (
       <section id="sec-steps" class="rounded-2xl border border-[#D3DFDA] bg-white p-5 sm:p-6">
-        <h2 class="text-lg font-bold text-[#0B1F17]">实操核验步骤清单</h2>
+        <h2 class="text-lg font-bold text-[#0B1F17]">实操核验步骤</h2>
         <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-[#2F453D]">
           {body.steps.map((step) => (
             <li>{step}</li>
@@ -98,18 +128,18 @@ const {
 
   <div class="rounded-2xl border border-[#D3DFDA] bg-[#EAF1EE] p-4 text-xs text-[#2F453D]">
     <div class="flex flex-wrap items-center gap-2">
-      <span class="font-bold text-[#0F5132] whitespace-nowrap">站内参数核对通道：</span>
+      <span class="font-bold text-[#0F5132] whitespace-nowrap">2027 机场推荐直达通道：</span>
       <a href="/ranking/" class="rounded bg-white px-2.5 py-1 font-medium text-[#0B1F17] whitespace-nowrap border border-[#D3DFDA] hover:border-[#0D9488]">
-        6 维度参数榜
+        6 维机场排行榜
       </a>
       <a href="/providers/" class="rounded bg-white px-2.5 py-1 font-medium text-[#0B1F17] whitespace-nowrap border border-[#D3DFDA] hover:border-[#0D9488]">
-        全库服务商索引
+        20 家机场大全
       </a>
       <a href="/compare/" class="rounded bg-white px-2.5 py-1 font-medium text-[#0B1F17] whitespace-nowrap border border-[#D3DFDA] hover:border-[#0D9488]">
         1v1 横向对比
       </a>
       <a href="/recommend/" class="rounded bg-white px-2.5 py-1 font-medium text-[#0B1F17] whitespace-nowrap border border-[#D3DFDA] hover:border-[#0D9488]">
-        8 大选型专题
+        8 大场景专题
       </a>
     </div>
   </div>

@@ -5,8 +5,8 @@ import ConversionBox from '../../components/ConversionBox.astro';
 import { scenarioTopics, workbenchSite } from '../../lib/repository.ts';
 
 const baseUrl = workbenchSite.base_url.replace(/\/$/, '');
-const pageTitle = `场景选型专题合集 ${workbenchSite.default_year}：8 大采购需求直达`;
-const pageDescription = `按预算门槛、周期模式、专线协议、大流量配额与老牌稳定性划分的 ${workbenchSite.default_year} 年 8 大选型专题汇总。`;
+const pageTitle = `${workbenchSite.default_year} 按需机场推荐专题合集：便宜月付、年付、不限时与专线 8 大场景`;
+const pageDescription = `按便宜月付门槛、高性价比年付、不限时按量包、IEPL 专线、大流量配额与老牌稳定性划分的 ${workbenchSite.default_year} 年 8 大机场选型专题汇总。`;
 
 const breadcrumbs = [
   { name: '首页总览', href: '/' },
@@ -35,7 +35,7 @@ const schemas = [
   <section class="rounded-2xl border border-[#D3DFDA] bg-white p-6">
     <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
       <span class="rounded-md bg-[#0F5132] px-2.5 py-1 font-semibold text-white whitespace-nowrap">
-        {workbenchSite.default_year} · {scenarioTopics.length} 大采购专题
+        {workbenchSite.default_year} · {scenarioTopics.length} 大精选专题
       </span>
       <span class="font-mono text-[#586E65] whitespace-nowrap">
         更新：{workbenchSite.data_updated_at}
@@ -45,7 +45,7 @@ const schemas = [
       {pageTitle}
     </h1>
     <p class="mt-2 text-sm text-[#2F453D]">
-      所有专题列表均依据全库公开参数自动筛选排序，避免主观臆断。
+      所有专题均依据各品牌公开资费、专线架构与运营年数自动筛选排序，方便按真实场景快速锁定靠谱方案。
     </p>
   </section>
 

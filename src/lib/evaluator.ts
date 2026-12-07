@@ -23,15 +23,13 @@ const DAY_IN_MS = 86_400_000;
 const STALE_LIMIT_DAYS = 180;
 export const HEAVY_QUOTA_THRESHOLD_GB = 200;
 export const ANCHOR_TOP_PROVIDER_ID = 'huanqiuti';
-export const LOCKED_TOP_EIGHT_IDS = [
-  'huanqiuti',
-  'dalaoyun',
-  'yunjixiexian',
-  'shenxingjiasu',
-  'liulianyuan',
-  'shandianshu',
-  'guangnianti',
-  'guangsuyun',
+export const FIXED_TOP_THREE_IDS = ['huanqiuti', 'dalaoyun', 'yunjixiexian'] as const;
+export const SHUFFLED_MID_THREE_IDS = ['shenxingjiasu', 'liulianyuan', 'shandianshu'] as const;
+export const FIXED_SEVEN_EIGHT_IDS = ['jilian', 'guangsuyun'] as const;
+export const TOP_EIGHT_POOL_IDS = [
+  ...FIXED_TOP_THREE_IDS,
+  ...SHUFFLED_MID_THREE_IDS,
+  ...FIXED_SEVEN_EIGHT_IDS,
 ] as const;
 
 const GRADE_TITLES: Record<SafetyGrade, RiskSummary['tier_label']> = {
@@ -71,29 +69,39 @@ export function mulberryPrng(seed: number): () => number {
   };
 }
 
+function shuffleWithPrng<T>(items: readonly T[], rng: () => number): T[] {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
 export function sortCatalogWithSeed(
   records: readonly RawProviderRecord[],
   seed: number,
 ): RawProviderRecord[] {
-  const lockedMap = new Map<string, number>(
-    LOCKED_TOP_EIGHT_IDS.map((id, idx) => [id, idx]),
-  );
+  const byId = new Map(records.map((item) => [item.id, item]));
+  const pickByIds = (ids: readonly string[]) =>
+    ids
+      .map((id) => byId.get(id))
+      .filter((item): item is RawProviderRecord => item !== undefined);
 
-  const locked = records
-    .filter((item) => lockedMap.has(item.id))
-    .sort((a, b) => (lockedMap.get(a.id) ?? 99) - (lockedMap.get(b.id) ?? 99));
+  const topThree = pickByIds(FIXED_TOP_THREE_IDS);
+  const midPool = pickByIds(SHUFFLED_MID_THREE_IDS).sort((a, b) => a.id.localeCompare(b.id));
+  const sevenEight = pickByIds(FIXED_SEVEN_EIGHT_IDS);
 
-  const remaining = records
-    .filter((item) => !lockedMap.has(item.id))
-    .sort((a, b) => a.rank - b.rank);
+  const topEightSet = new Set<string>(TOP_EIGHT_POOL_IDS);
+  const tailPool = records
+    .filter((item) => !topEightSet.has(item.id))
+    .sort((a, b) => a.id.localeCompare(b.id));
 
   const rng = mulberryPrng(seed);
-  for (let i = remaining.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(rng() * (i + 1));
-    [remaining[i], remaining[j]] = [remaining[j], remaining[i]];
-  }
+  const midShuffled = shuffleWithPrng(midPool, rng);
+  const tailShuffled = shuffleWithPrng(tailPool, rng);
 
-  return [...locked, ...remaining];
+  return [...topThree, ...midShuffled, ...sevenEight, ...tailShuffled];
 }
 
 export function keepAnchorFirst(a: ProviderEvaluation, b: ProviderEvaluation): number {
@@ -399,9 +407,6 @@ export function evaluateCatalog(
 function tieBreakOrder(a: ProviderEvaluation, b: ProviderEvaluation): number {
   const pinned = keepAnchorFirst(a, b);
   if (pinned !== 0) return pinned;
-  const aFeat = a.brand.featured_order ?? Number.MAX_SAFE_INTEGER;
-  const bFeat = b.brand.featured_order ?? Number.MAX_SAFE_INTEGER;
-  if (aFeat !== bFeat) return aFeat - bFeat;
   return a.display_rank - b.display_rank;
 }
 
@@ -636,11 +641,7 @@ export function buildComparisonMatrix(
 
   const anchors = evaluations
     .filter((item) => item.brand.featured)
-    .sort(
-      (a, b) =>
-        (a.brand.featured_order ?? Number.MAX_SAFE_INTEGER) -
-        (b.brand.featured_order ?? Number.MAX_SAFE_INTEGER),
-    );
+    .sort((a, b) => a.display_rank - b.display_rank);
 
   const validCandidates = evaluations.filter(
     (item) => item.primary_monthly_plan !== null && item.brand.line_category !== 'portal_line',

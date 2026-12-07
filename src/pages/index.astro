@@ -21,8 +21,8 @@ import {
 import type { AnchorItem } from '../types/domain.ts';
 
 const baseUrl = workbenchSite.base_url.replace(/\/$/, '');
-const pageTitle = `机场推荐 ${workbenchSite.default_year}：${catalogOverview.total_brands} 家专线参数实证与成本选型工作台`;
-const pageDescription = `${workbenchSite.default_year} 机场推荐、稳定机场推荐、便宜机场推荐与专线机场推荐实证工作台：动态核算 ${catalogOverview.total_brands} 家服务商、${catalogOverview.total_plans} 档套餐的月付门槛、年付折合单价、每 GB 成本与三梯队稳健评级。`;
+const pageTitle = `机场推荐 ${workbenchSite.default_year}：稳定、高速、靠谱专线机场精选与实测选型指南`;
+const pageDescription = `${workbenchSite.default_year} 机场推荐、稳定机场推荐、高速机场推荐与专线机场推荐实用选型指南：动态核算 ${catalogOverview.total_brands} 家靠谱机场、${catalogOverview.total_plans} 档套餐的月付门槛、年付折合单价、每 GB 成本与三梯队稳健评级。`;
 
 const monthlyVals = evaluatedCatalog
   .map((item) => item.primary_monthly_plan?.price ?? null)
@@ -113,12 +113,12 @@ const gradeChipStyles = {
 };
 
 const tocItems: AnchorItem[] = [
-  { id: 'mod-overview', text: '1. 态势总览' },
-  { id: 'mod-profiles', text: '2. 场景分流' },
-  { id: 'mod-matrix-tabs', text: '3. 6 维榜单切换' },
-  { id: 'mod-featured-showcase', text: '4. 主推陈列' },
-  { id: 'mod-catalog-explorer', text: '5. 全库筛选与套餐' },
-  { id: 'mod-risk-faq', text: '6. 梯队与 FAQ' },
+  { id: 'mod-overview', text: '1. 首页总览与首推' },
+  { id: 'mod-profiles', text: '2. 场景按需选型' },
+  { id: 'mod-matrix-tabs', text: '3. 6 维排行榜切换' },
+  { id: 'mod-featured-showcase', text: '4. 靠谱专线主推' },
+  { id: 'mod-catalog-explorer', text: '5. 20 家综合总榜' },
+  { id: 'mod-risk-faq', text: '6. 梯队与常见问答' },
 ];
 
 const faqItems = [
@@ -144,7 +144,7 @@ const schemas = [
   {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: `${workbenchSite.site_name}主推专线阵列`,
+    name: `${workbenchSite.site_name}主推稳定专线机场推荐`,
     numberOfItems: featuredEvaluations.length,
     itemListElement: featuredEvaluations.map((item, idx) => ({
       '@type': 'ListItem',
@@ -181,7 +181,7 @@ const schemas = [
     <div class="border-b border-[#D3DFDA] pb-4">
       <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[#586E65]">
         <span class="font-semibold text-[#0F5132] whitespace-nowrap">
-          {workbenchSite.default_year} {workbenchSite.workbench_meta.badge_text} // 客观实证
+          {workbenchSite.default_year} 机场推荐指南 // 公开资费核验
         </span>
         <span class="whitespace-nowrap">
           校对基准：{workbenchSite.data_updated_at}
@@ -194,7 +194,7 @@ const schemas = [
 
       <div class="mt-2.5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <p class="max-w-3xl text-sm leading-relaxed text-[#2F453D]">
-          围绕 <strong>2027 机场推荐</strong>、<strong>稳定机场推荐</strong>、<strong>便宜机场推荐</strong>与<strong>专线机场推荐</strong>核心筛选维度，动态核算 {catalogOverview.total_brands} 家服务商与 {catalogOverview.total_plans} 档套餐的月付门槛、单 GB 成本与稳健梯队。
+          聚焦 <strong>2027 机场推荐</strong>、<strong>稳定机场推荐</strong>、<strong>高速机场推荐</strong>与<strong>好用专线机场推荐</strong>核心评估维度，实时对比 {catalogOverview.total_brands} 家品牌与 {catalogOverview.total_plans} 档公开套餐的月付门槛、单 GB 成本与稳健梯队。
         </p>
 
         <div class="flex shrink-0 flex-wrap items-center gap-2 text-xs">
@@ -208,7 +208,7 @@ const schemas = [
             href="/providers/"
             class="inline-flex shrink-0 items-center rounded-lg border border-[#D3DFDA] bg-white px-3 py-1.5 font-semibold text-[#0B1F17] whitespace-nowrap hover:border-[#0D9488] hover:text-[#0F5132]"
           >
-            全库档案
+            机场大全
           </a>
           <a
             href="/compare/"
@@ -293,7 +293,7 @@ const schemas = [
             href={`/reviews/${m.brand.slug}/`}
             class="rounded bg-white/10 px-2.5 py-0.5 font-medium text-white whitespace-nowrap hover:bg-white/20"
           >
-            #{m.brand.featured_order} {m.brand.name}
+            #{m.display_rank} {m.brand.name}
           </a>
         ))}
       </div>
@@ -303,7 +303,7 @@ const schemas = [
     <div class="rounded-xl border border-[#D3DFDA] bg-white px-4 py-3">
       <div class="grid grid-cols-1 divide-y divide-[#D3DFDA] sm:grid-cols-2 sm:divide-y-0 xl:flex xl:items-center xl:justify-between xl:divide-x">
         <div class="flex items-center justify-between gap-2.5 py-2 sm:px-3 xl:flex-1 xl:justify-center xl:py-0 xl:first:pl-0">
-          <span class="text-xs font-medium text-[#586E65] whitespace-nowrap">在库样本</span>
+          <span class="text-xs font-medium text-[#586E65] whitespace-nowrap">收录品牌</span>
           <strong class="font-mono text-sm font-bold text-[#0B1F17] tabular-nums whitespace-nowrap">
             {catalogOverview.total_brands} 家 / {catalogOverview.total_plans} 档
           </strong>
@@ -340,7 +340,7 @@ const schemas = [
     <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#D3DFDA] pb-3">
       <div>
         <h2 class="text-xl font-bold text-[#0B1F17]">
-          一、按真实使用场景与预算快速分流
+          一、按预算与使用场景快速筛选好机场
         </h2>
         <p class="mt-1 text-xs text-[#586E65]">
           先定使用周期与预算边界，再对照候选标的做单周期实测（含环球梯场景恒定置顶 #1）。
@@ -461,7 +461,7 @@ const schemas = [
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div>
         <h2 class="text-xl font-bold text-[#0B1F17]">
-          二、6 维实证排行矩阵（点击维度即时切换）
+          二、2027 稳定与高速机场 6 维实测排行榜（点击切换）
         </h2>
         <p class="mt-1 text-xs text-[#586E65]">
           所有维度严格剔除主观跑分；包含环球梯的维度均以环球梯作为 #1 基准锚点。
@@ -509,7 +509,7 @@ const schemas = [
                   <th class="px-3.5 py-2.5 font-semibold whitespace-nowrap">顺位</th>
                   <th class="px-3.5 py-2.5 font-semibold whitespace-nowrap">服务商</th>
                   <th class="px-3.5 py-2.5 font-semibold whitespace-nowrap">维度实测值</th>
-                  <th class="px-3.5 py-2.5 font-semibold whitespace-nowrap">对应规格 / 说明</th>
+                  <th class="px-3.5 py-2.5 font-semibold whitespace-nowrap">对应套餐 / 说明</th>
                   <th class="px-3.5 py-2.5 font-semibold whitespace-nowrap">参数总分</th>
                   <th class="px-3.5 py-2.5 font-semibold whitespace-nowrap">操作</th>
                 </tr>
@@ -561,7 +561,7 @@ const schemas = [
     <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#D3DFDA] pb-3">
       <div>
         <h2 class="text-xl font-bold text-[#0B1F17]">
-          三、主推 {featuredEvaluations.length} 家稳健阵列横评陈列
+          三、2027 靠谱专线机场主推精选（{featuredEvaluations.length} 家横评）
         </h2>
         <p class="mt-1 text-xs text-[#586E65]">
           全部位于第一梯队（成熟稳健），每行直接核对月付门槛、年付月均、专线协议与公开优惠码。
@@ -585,7 +585,7 @@ const schemas = [
               <div class="min-w-0 space-y-2 lg:max-w-xs">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="rounded bg-[#0F5132] px-2 py-0.5 font-mono text-xs font-bold text-white whitespace-nowrap">
-                    #{m.brand.featured_order}
+                    #{m.display_rank}
                   </span>
                   <h3 class="text-base font-bold text-[#0B1F17]">
                     <a
@@ -652,15 +652,15 @@ const schemas = [
     </div>
   </section>
 
-  <!-- 模块 5：全库 20 家实时筛选与套餐透视区 -->
+  <!-- 模块 5：20 家实时筛选与套餐透视区 -->
   <section id="mod-catalog-explorer" class="rounded-2xl border border-[#D3DFDA] bg-white p-5 sm:p-6">
     <div class="flex flex-wrap items-end justify-between gap-3">
       <div>
         <h2 class="text-xl font-bold text-[#0B1F17]">
-          四、全库 {catalogOverview.total_brands} 家参数总表与 {catalogOverview.total_plans} 档套餐透视
+          四、2027 机场推荐综合总榜（{catalogOverview.total_brands} 家品牌与 {catalogOverview.total_plans} 档套餐）
         </h2>
         <p class="mt-1 text-xs text-[#586E65]">
-          前 8 名固定锚定（1 环球梯至 8 光速云），第 9~20 名按变体 C 种子（{workbenchSite.shuffle_seed}）确定性重排。
+          第 1~3 名（环球梯、大佬云、云界线）与第 7~8 名（极连云、光速云）保持基准席位，第 4~6 名与第 9~20 名依据站点种子（{workbenchSite.shuffle_seed}）确定性排布。
         </p>
       </div>
 
@@ -829,7 +829,7 @@ const schemas = [
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#D3DFDA] pb-3">
         <div>
           <h2 class="text-xl font-bold text-[#0B1F17]">
-            五、三梯队稳健分布与标杆模型算例
+            五、2027 三梯队稳健评级分布与标杆模型算例
           </h2>
           <p class="mt-1 text-xs text-[#586E65]">
             全站基准首选算例为{' '}
@@ -934,7 +934,7 @@ const schemas = [
 
     <div class="rounded-2xl border border-[#D3DFDA] bg-white p-5 sm:p-6 space-y-5">
       <h2 class="text-xl font-bold text-[#0B1F17]">
-        六、选型核对要点、专题客户端直达与常见问题（FAQ）
+        六、2027 机场选购核验要点、客户端指南与常见问题（FAQ）
       </h2>
 
       <div class="grid gap-4 md:grid-cols-2 text-xs">

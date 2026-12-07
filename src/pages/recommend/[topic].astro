@@ -53,8 +53,8 @@ function filterByTopic(slug: string): ProviderEvaluation[] {
   return [...list].sort(
     (a, b) =>
       keepAnchorFirst(a, b) ||
-      b.spec_score.total - a.spec_score.total ||
-      a.display_rank - b.display_rank,
+      a.display_rank - b.display_rank ||
+      b.spec_score.total - a.spec_score.total,
   );
 }
 

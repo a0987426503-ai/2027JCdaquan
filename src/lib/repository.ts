@@ -55,17 +55,13 @@ export const providerBySlug = new Map<string, RawProviderRecord>(
   rawProviders.map((item) => [item.slug, item]),
 );
 
-export const featuredProviders: RawProviderRecord[] = rawProviders
-  .filter((item) => item.featured)
-  .sort(
-    (a, b) =>
-      (a.featured_order ?? Number.MAX_SAFE_INTEGER) -
-      (b.featured_order ?? Number.MAX_SAFE_INTEGER),
-  );
+export const featuredEvaluations: ProviderEvaluation[] = evaluatedCatalog.filter(
+  (item) => item.brand.featured,
+);
 
-export const featuredEvaluations: ProviderEvaluation[] = featuredProviders
-  .map((item) => evalByProviderId.get(item.id))
-  .filter((item): item is ProviderEvaluation => item !== undefined);
+export const featuredProviders: RawProviderRecord[] = featuredEvaluations.map(
+  (item) => item.brand,
+);
 
 export const dimensionMatrices: DimensionMatrix[] = buildDimensionMatrices(evaluatedCatalog);
 export const comparisonMatrix: MatchPair[] = buildComparisonMatrix(evaluatedCatalog);

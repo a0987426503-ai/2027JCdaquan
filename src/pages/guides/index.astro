@@ -9,12 +9,12 @@ import {
 } from '../../lib/repository.ts';
 
 const baseUrl = workbenchSite.base_url.replace(/\/$/, '');
-const pageTitle = `技术指南与实操教程库 ${workbenchSite.default_year}：协议、客户端与计费科普`;
-const pageDescription = `${workbenchSite.site_name}技术指南与入门教程索引，聚焦 VLESS/Trojan 协议、客户端内核适配与计费避坑，全程中立不绑定厂商。`;
+const pageTitle = `${workbenchSite.default_year} 机场选购指南与协议分流教程库：科学上网实操干货全集`;
+const pageDescription = `${workbenchSite.site_name} ${workbenchSite.default_year} 机场选购指南与进阶实操教程全集，涵盖稳定专线挑法、VLESS/Trojan/Hysteria2 协议调优、家庭软路由与程序员终端分流。`;
 
 const breadcrumbs = [
   { name: '首页总览', href: '/' },
-  { name: '技术指南' },
+  { name: '选购与分流指南' },
 ];
 
 const schemas = [
@@ -39,7 +39,7 @@ const schemas = [
   <section class="rounded-2xl border border-[#D3DFDA] bg-white p-6">
     <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
       <span class="rounded-md bg-[#0F5132] px-2.5 py-1 font-semibold text-white whitespace-nowrap">
-        知识与教程 · {knowledgeArticles.length + walkthroughGuides.length} 篇
+        深度指南与攻略 · {knowledgeArticles.length + walkthroughGuides.length} 篇
       </span>
       <span class="font-mono text-[#586E65] whitespace-nowrap">
         更新：{workbenchSite.data_updated_at}
@@ -83,7 +83,7 @@ const schemas = [
   </section>
 
   <section class="space-y-4">
-    <h2 class="text-lg font-bold text-[#0B1F17]">新手配置教程（{walkthroughGuides.length} 篇）</h2>
+    <h2 class="text-lg font-bold text-[#0B1F17]">进阶实操与场景攻略（{walkthroughGuides.length} 篇）</h2>
     <div class="grid gap-4 md:grid-cols-2">
       {walkthroughGuides.map((tut) => (
         <article class="flex flex-col justify-between rounded-2xl border border-[#D3DFDA] bg-white p-5">

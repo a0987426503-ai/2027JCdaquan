@@ -5,12 +5,12 @@ import ConversionBox from '../../components/ConversionBox.astro';
 import { clientGuides, workbenchSite } from '../../lib/repository.ts';
 
 const baseUrl = workbenchSite.base_url.replace(/\/$/, '');
-const pageTitle = `主流客户端适配与分流库 ${workbenchSite.default_year}：${clientGuides.length} 款常用工具`;
-const pageDescription = `汇总 ${workbenchSite.default_year} 年 Windows、macOS、iOS、Android 与 Linux 主流代理客户端（Clash Verge Rev、Shadowrocket、v2rayN、sing-box 等）的协议兼容性。`;
+const pageTitle = `${workbenchSite.default_year} 好用机场推荐客户端指南：Clash、小火箭与多端分流软件大全`;
+const pageDescription = `汇总 ${workbenchSite.default_year} 年 Windows、macOS、iOS、Android 与 Linux 主流科学上网客户端（Clash Verge Rev、Shadowrocket、v2rayN、NekoBox、sing-box 等）配置与协议适配实战指南。`;
 
 const breadcrumbs = [
   { name: '首页总览', href: '/' },
-  { name: '客户端适配库' },
+  { name: '客户端适配指南' },
 ];
 
 const schemas = [
@@ -45,7 +45,7 @@ const schemas = [
       {pageTitle}
     </h1>
     <p class="mt-2 text-sm text-[#2F453D]">
-      鉴于全库在售服务商主要采用 VLESS 与 Trojan 传输协议，请优先选用支持 Mihomo、Xray-core 或 sing-box 的现代内核客户端。
+      鉴于 ${workbenchSite.default_year} 年主流稳定机场普遍采用 VLESS 与 Trojan 传输协议，建议优先选用支持 Mihomo、Xray-core 或 sing-box 的现代内核客户端。
     </p>
   </section>
 

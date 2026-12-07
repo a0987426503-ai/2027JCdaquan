@@ -5,8 +5,8 @@ import ConversionBox from '../../components/ConversionBox.astro';
 import { catalogOverview, workbenchSite } from '../../lib/repository.ts';
 
 const baseUrl = workbenchSite.base_url.replace(/\/$/, '');
-const pageTitle = `${workbenchSite.default_year} 数据更新日志 - ${workbenchSite.site_name}`;
-const pageDescription = `${workbenchSite.site_name} 底层 SSOT 数据建档、计算引擎校验与页面更新历史记录。`;
+const pageTitle = `${workbenchSite.default_year} 机场推荐与套餐资费核对更新日志 - ${workbenchSite.site_name}`;
+const pageDescription = `${workbenchSite.site_name} 公开套餐核对、评分模型校验、排行榜调整与干货指南更新历史记录。`;
 
 const breadcrumbs = [
   { name: '首页总览', href: '/' },
@@ -40,7 +40,7 @@ const schemas = [
         <span class="rounded bg-[#E6F4F1] px-2 py-0.5 font-mono text-[#0F5132]">v1.0.0</span>
       </div>
       <p class="text-[#2F453D]">
-        完成全库 {catalogOverview.total_brands} 家服务商、{catalogOverview.total_plans} 档公开套餐的核验建档，启用变体 C 独立冷霜工作台骨架与 6 维实证排行引擎，并通过全站零旧年份残留与零死链质检。
+        完成 {catalogOverview.total_brands} 家机场品牌、{catalogOverview.total_plans} 档公开套餐的核验校准，上线 6 维排行榜与 24 篇深度纯干货选型攻略，并通过全站零死链与单地图质检。
       </p>
     </div>
   </section>

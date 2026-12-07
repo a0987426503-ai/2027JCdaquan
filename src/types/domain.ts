@@ -252,6 +252,12 @@ export interface ArticleFaqBlock {
   a: string;
 }
 
+export interface ArticleComparisonTable {
+  caption?: string;
+  headers: string[];
+  rows: string[][];
+}
+
 export interface ClientAppGuide {
   id: string;
   slug: string;
@@ -265,6 +271,7 @@ export interface ClientAppGuide {
   core_takeaway: string;
   sections: ArticleSectionBlock[];
   setup_steps_outline: string[];
+  comparison_table?: ArticleComparisonTable;
   faqs: ArticleFaqBlock[];
   updated_at: string;
 }
@@ -282,6 +289,7 @@ export interface KnowledgeArticle {
   sections: ArticleSectionBlock[];
   key_questions: string[];
   action_steps: string[];
+  comparison_table?: ArticleComparisonTable;
   faqs: ArticleFaqBlock[];
   related_client_slugs: string[];
   related_brand_ids: string[];
@@ -301,6 +309,7 @@ export interface WalkthroughGuide {
   core_takeaway: string;
   sections: ArticleSectionBlock[];
   outline: string[];
+  comparison_table?: ArticleComparisonTable;
   faqs: ArticleFaqBlock[];
   updated_at: string;
 }
@@ -315,6 +324,7 @@ export interface TroubleshootNote {
   core_takeaway: string;
   sections: ArticleSectionBlock[];
   steps: string[];
+  comparison_table?: ArticleComparisonTable;
   faqs: ArticleFaqBlock[];
   updated_at: string;
 }

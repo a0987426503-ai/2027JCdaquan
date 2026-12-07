@@ -5,8 +5,8 @@ import ConversionBox from '../../components/ConversionBox.astro';
 import { troubleshootNotes, workbenchSite } from '../../lib/repository.ts';
 
 const baseUrl = workbenchSite.base_url.replace(/\/$/, '');
-const pageTitle = `常见故障排查手册 ${workbenchSite.default_year}：订阅、协议与分流诊断`;
-const pageDescription = `${workbenchSite.default_year} 年常见订阅拉取超时、VLESS 节点不显示、系统时间偏差与 TUN 模式分流异常排查汇总。`;
+const pageTitle = `${workbenchSite.default_year} 机场使用故障排查手册：订阅更新、协议报错与晚高峰加速指南`;
+const pageDescription = `${workbenchSite.default_year} 年常见机场订阅拉取超时、VLESS 节点不显示、系统时间偏差、TUN 分流泄露、IPv6 绕行与晚高峰波动排障实战手册。`;
 
 const breadcrumbs = [
   { name: '首页总览', href: '/' },
@@ -45,7 +45,7 @@ const schemas = [
       {pageTitle}
     </h1>
     <p class="mt-2 text-sm text-[#2F453D]">
-      提供客户端与协议层的标准化排障指南，覆盖订阅更新、内核兼容、时钟同步及 DNS 泄露。
+      提供客户端、协议层与本地网络环境的标准化排障方案，覆盖订阅拉取、内核兼容、时钟同步、DNS/IPv6 泄露及晚高峰调优。
     </p>
   </section>
 

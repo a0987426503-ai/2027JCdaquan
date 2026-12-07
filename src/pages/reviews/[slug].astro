@@ -31,8 +31,8 @@ const baseUrl = workbenchSite.base_url.replace(/\/$/, '');
 
 const startLabel =
   brand.min_monthly_price !== null ? `${brand.min_monthly_price}元起` : '弹性实时方案';
-const h1Title = `${brand.name}评测 ${workbenchSite.default_year}：${startLabel}、${brand.line_type_raw}与实证档案`;
-const pageDescription = `${workbenchSite.default_year} 年 ${brand.name} 实证档案：${brand.positive_summary} 综合参数指数 ${spec_score.total}/100，稳健评级 ${risk.tier_label}。`;
+const h1Title = `${brand.name}机场评测与推荐（${workbenchSite.default_year}）：${startLabel}、${brand.line_type_raw}专线实测与优惠码`;
+const pageDescription = `${workbenchSite.default_year} 年 ${brand.name} 机场深度评测与选购参考：${brand.positive_summary} 综合评分 ${spec_score.total}/100，稳健评级 ${risk.tier_label}。`;
 
 const primaryMonth = evalItem.primary_monthly_plan;
 const yearPlan = plans.find((p) => p.period === 'year') ?? null;
@@ -98,7 +98,7 @@ const tocItems: AnchorItem[] = [
 
 const breadcrumbs = [
   { name: '首页总览', href: '/' },
-  { name: '全库服务商', href: '/providers/' },
+  { name: '机场推荐大全', href: '/providers/' },
   { name: `${brand.name}评测` },
 ];
 
@@ -135,11 +135,11 @@ const schemas = [
     <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
       <div class="flex flex-wrap items-center gap-2">
         <span class="rounded-md bg-[#0F5132] px-2.5 py-1 font-semibold text-white whitespace-nowrap">
-          全库排位 #{evalItem.display_rank}
+          综合排位 #{evalItem.display_rank}
         </span>
         {brand.featured && (
           <span class="rounded-md bg-[#E6F4F1] px-2.5 py-1 font-semibold text-[#0F5132] whitespace-nowrap">
-            主推 #{brand.featured_order}
+            主推 #{evalItem.display_rank}
           </span>
         )}
         <span class={`rounded-full px-2.5 py-0.5 font-semibold whitespace-nowrap ${gradeChipStyles[risk.tier]}`}>
@@ -207,7 +207,7 @@ const schemas = [
   <!-- 1. 核心规格与跨榜顺位 -->
   <section id="rev-specs" class="grid gap-5 lg:grid-cols-2">
     <div class="rounded-2xl border border-[#D3DFDA] bg-white p-5 sm:p-6">
-      <h2 class="text-lg font-bold text-[#0B1F17]">一、核心规格与配置亮点</h2>
+      <h2 class="text-lg font-bold text-[#0B1F17]">一、专线架构与套餐核心亮点</h2>
       <dl class="mt-3 divide-y divide-[#D3DFDA] text-xs">
         <div class="flex justify-between py-2.5 gap-3">
           <dt class="text-[#586E65]">上线与存续</dt>
@@ -228,8 +228,8 @@ const schemas = [
           <dd class="font-semibold text-[#0F5132]">{formatCny(evalItem.min_payable_price)}</dd>
         </div>
         <div class="flex justify-between py-2.5 gap-3">
-          <dt class="text-[#586E65]">全库月付中位数对照</dt>
-          <dd class="text-[#2F453D]">全库基准中位数 {formatCny(catalogOverview.median_primary_monthly_price)}</dd>
+          <dt class="text-[#586E65]">行业月付中位数参考</dt>
+          <dd class="text-[#2F453D]">全站基准中位数 {formatCny(catalogOverview.median_primary_monthly_price)}</dd>
         </div>
       </dl>
     </div>

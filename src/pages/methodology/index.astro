@@ -5,12 +5,12 @@ import ConversionBox from '../../components/ConversionBox.astro';
 import { catalogOverview, workbenchSite } from '../../lib/repository.ts';
 
 const baseUrl = workbenchSite.base_url.replace(/\/$/, '');
-const pageTitle = `评分与稳健度方法论 ${workbenchSite.default_year}：100 分权重与透明口径`;
-const pageDescription = `${workbenchSite.site_name}参数指数计算规则、三梯队稳健评级细则与周期性资料巡检说明。`;
+const pageTitle = `${workbenchSite.default_year} 靠谱机场推荐评测标准：100 分权重模型与三梯队稳健评估体系`;
+const pageDescription = `${workbenchSite.site_name} 评分模型规则、三梯队稳健评级细则与周期性公开资费巡检说明。`;
 
 const breadcrumbs = [
   { name: '首页总览', href: '/' },
-  { name: '评分稳健模型' },
+  { name: '评测评分标准' },
 ];
 
 const schemas = [
@@ -40,7 +40,7 @@ const schemas = [
       {pageTitle}
     </h1>
     <p class="mt-2 text-sm text-[#2F453D]">
-      全库 {catalogOverview.total_brands} 家服务商均在同一套公开透明规则下实时算分，聚焦真实定价、专线规格与运行年限。
+      本站收录的 {catalogOverview.total_brands} 家机场品牌均在同一套公开透明规则下动态演算评分，聚焦真实定价、专线架构与稳健运行年限。
     </p>
   </section>
 

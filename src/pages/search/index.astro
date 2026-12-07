@@ -10,8 +10,8 @@ import {
   workbenchSite,
 } from '../../lib/repository.ts';
 
-const pageTitle = `站内参数检索 ${workbenchSite.default_year}`;
-const pageDescription = `检索全库服务商、优惠码、选型专题、技术指南、客户端与排障手册。`;
+const pageTitle = `${workbenchSite.default_year} 机场推荐站内检索：品牌、优惠码、专线与教程速查`;
+const pageDescription = `快速检索 ${workbenchSite.default_year} 热门机场评测、优惠码、选型专题、攻略指南、客户端与排障手册。`;
 
 const searchRecords = [
   ...evaluatedCatalog.map((m) => ({
@@ -60,7 +60,7 @@ const searchRecords = [
 
 const breadcrumbs = [
   { name: '首页总览', href: '/' },
-  { name: '站内参数检索' },
+  { name: '站内速查检索' },
 ];
 ---
 

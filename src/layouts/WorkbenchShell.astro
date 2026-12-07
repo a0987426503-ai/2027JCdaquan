@@ -1,7 +1,7 @@
 ---
 import '../styles/frost-theme.css';
 import SchemaHead from '../components/SchemaHead.astro';
-import { catalogOverview, featuredProviders, workbenchSite } from '../lib/repository.ts';
+import { catalogOverview, featuredEvaluations, workbenchSite } from '../lib/repository.ts';
 import type { AnchorItem, CrumbLink, JsonLdRecord } from '../types/domain.ts';
 
 interface Props {
@@ -37,26 +37,26 @@ const activePath = Astro.url.pathname;
 
 const railCoreLinks = [
   { label: workbenchSite.workbench_meta.nav_home_label, href: '/', tag: '总览' },
-  { label: '参数排行矩阵', href: '/ranking/', tag: '6榜' },
-  { label: '全库服务商', href: '/providers/', tag: `${catalogOverview.total_brands}家` },
+  { label: '机场排行榜', href: '/ranking/', tag: '6榜' },
+  { label: '机场推荐大全', href: '/providers/', tag: `${catalogOverview.total_brands}家` },
   { label: '1v1 横向对比', href: '/compare/', tag: '对比' },
-  { label: '稳健梯队墙', href: '/tier-list/', tag: '3级' },
-  { label: '数据分布库', href: '/database/', tag: '统计' },
+  { label: '稳健梯队榜', href: '/tier-list/', tag: '3级' },
+  { label: '价格行情统计', href: '/database/', tag: '统计' },
 ];
 
 const railResourceLinks = [
   { label: '场景选型专题', href: '/recommend/' },
-  { label: '技术指南教程', href: '/guides/' },
-  { label: '客户端适配库', href: '/clients/' },
+  { label: '选购与分流指南', href: '/guides/' },
+  { label: '客户端适配指南', href: '/clients/' },
   { label: '故障排查手册', href: '/issues/' },
-  { label: '评分稳健模型', href: '/methodology/' },
-  { label: '站内参数检索', href: '/search/' },
+  { label: '评测评分标准', href: '/methodology/' },
+  { label: '站内速查检索', href: '/search/' },
 ];
 
 const utilityQuickLinks = [
   { label: workbenchSite.workbench_meta.nav_home_label, href: '/' },
   { label: '排行榜', href: '/ranking/' },
-  { label: '全库评测', href: '/providers/' },
+  { label: '机场大全', href: '/providers/' },
   { label: '方案对比', href: '/compare/' },
   { label: '选型专题', href: '/recommend/' },
 ];
@@ -123,7 +123,7 @@ const utilityQuickLinks = [
           </a>
 
           <!-- 核心导览（直接露出 首页总览） -->
-          <nav aria-label="主工作台导览" class="space-y-1">
+          <nav aria-label="核心推荐导览" class="space-y-1">
             <div class="px-2.5 pb-1 text-[11px] font-bold uppercase tracking-wider text-[#586E65] whitespace-nowrap">
               核心导航
             </div>
@@ -173,10 +173,10 @@ const utilityQuickLinks = [
             </nav>
           )}
 
-          <!-- 知识与工具导航 -->
-          <nav aria-label="专题与工具导览" class="space-y-1 border-t border-[#D3DFDA] pt-4">
+          <!-- 教程与攻略导航 -->
+          <nav aria-label="教程与攻略导览" class="space-y-1 border-t border-[#D3DFDA] pt-4">
             <div class="px-2.5 pb-1 text-[11px] font-bold uppercase tracking-wider text-[#586E65] whitespace-nowrap">
-              专题与资料库
+              教程与攻略
             </div>
             {railResourceLinks.map((item) => {
               const active = activePath.startsWith(item.href);
@@ -199,7 +199,7 @@ const utilityQuickLinks = [
         <!-- 左侧底部版本与合规卡 -->
         <div class="border-t border-[#D3DFDA] bg-[#F4F7F6] p-4 text-[11px] text-[#586E65] space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="whitespace-nowrap">SSOT 基准</span>
+            <span class="whitespace-nowrap">数据校对</span>
             <span class="font-mono font-semibold text-[#0F5132] whitespace-nowrap">
               {workbenchSite.data_updated_at}
             </span>
@@ -360,18 +360,18 @@ const utilityQuickLinks = [
 
               <div>
                 <h3 class="text-xs font-bold uppercase tracking-wider text-[#0F5132]">
-                  核心工作台入口
+                  核心频道入口
                 </h3>
                 <div class="mt-2.5 flex flex-wrap gap-2 text-xs">
                   <a href="/" class="rounded bg-[#F4F7F6] px-2 py-1 text-[#2F453D] whitespace-nowrap hover:text-[#0F5132]">首页总览</a>
-                  <a href="/ranking/" class="rounded bg-[#F4F7F6] px-2 py-1 text-[#2F453D] whitespace-nowrap hover:text-[#0F5132]">6 维参数榜</a>
-                  <a href="/tier-list/" class="rounded bg-[#F4F7F6] px-2 py-1 text-[#2F453D] whitespace-nowrap hover:text-[#0F5132]">稳健梯队墙</a>
-                  <a href="/providers/" class="rounded bg-[#F4F7F6] px-2 py-1 text-[#2F453D] whitespace-nowrap hover:text-[#0F5132]">全库索引</a>
-                  <a href="/database/" class="rounded bg-[#F4F7F6] px-2 py-1 text-[#2F453D] whitespace-nowrap hover:text-[#0F5132]">数据统计库</a>
+                  <a href="/ranking/" class="rounded bg-[#F4F7F6] px-2 py-1 text-[#2F453D] whitespace-nowrap hover:text-[#0F5132]">6 维排行榜</a>
+                  <a href="/tier-list/" class="rounded bg-[#F4F7F6] px-2 py-1 text-[#2F453D] whitespace-nowrap hover:text-[#0F5132]">稳健梯队榜</a>
+                  <a href="/providers/" class="rounded bg-[#F4F7F6] px-2 py-1 text-[#2F453D] whitespace-nowrap hover:text-[#0F5132]">机场大全</a>
+                  <a href="/database/" class="rounded bg-[#F4F7F6] px-2 py-1 text-[#2F453D] whitespace-nowrap hover:text-[#0F5132]">价格行情</a>
                   <a href="/compare/" class="rounded bg-[#F4F7F6] px-2 py-1 text-[#2F453D] whitespace-nowrap hover:text-[#0F5132]">1v1 对比</a>
                   <a href="/recommend/" class="rounded bg-[#F4F7F6] px-2 py-1 text-[#2F453D] whitespace-nowrap hover:text-[#0F5132]">8 大专题</a>
-                  <a href="/guides/" class="rounded bg-[#F4F7F6] px-2 py-1 text-[#2F453D] whitespace-nowrap hover:text-[#0F5132]">技术指南</a>
-                  <a href="/clients/" class="rounded bg-[#F4F7F6] px-2 py-1 text-[#2F453D] whitespace-nowrap hover:text-[#0F5132]">客户端库</a>
+                  <a href="/guides/" class="rounded bg-[#F4F7F6] px-2 py-1 text-[#2F453D] whitespace-nowrap hover:text-[#0F5132]">选购指南</a>
+                  <a href="/clients/" class="rounded bg-[#F4F7F6] px-2 py-1 text-[#2F453D] whitespace-nowrap hover:text-[#0F5132]">客户端指南</a>
                   <a href="/issues/" class="rounded bg-[#F4F7F6] px-2 py-1 text-[#2F453D] whitespace-nowrap hover:text-[#0F5132]">故障排查</a>
                 </div>
               </div>
@@ -381,12 +381,12 @@ const utilityQuickLinks = [
                   主推评测与规范
                 </h3>
                 <div class="mt-2.5 flex flex-wrap gap-2 text-xs">
-                  {featuredProviders.map((b) => (
+                  {featuredEvaluations.map((m) => (
                     <a
-                      href={`/reviews/${b.slug}/`}
+                      href={`/reviews/${m.brand.slug}/`}
                       class="rounded bg-[#E6F4F1] px-2 py-1 font-medium text-[#0F5132] whitespace-nowrap hover:bg-[#D5ECE7]"
                     >
-                      #{b.featured_order} {b.name}
+                      #{m.display_rank} {m.brand.name}
                     </a>
                   ))}
                   <a href="/methodology/" class="rounded bg-[#F4F7F6] px-2 py-1 text-[#2F453D] whitespace-nowrap hover:text-[#0F5132]">评分方法论</a>

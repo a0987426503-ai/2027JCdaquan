@@ -3,7 +3,10 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import {
-  LOCKED_TOP_EIGHT_IDS,
+  FIXED_SEVEN_EIGHT_IDS,
+  FIXED_TOP_THREE_IDS,
+  SHUFFLED_MID_THREE_IDS,
+  TOP_EIGHT_POOL_IDS,
   buildComparisonMatrix,
   buildDimensionMatrices,
   evaluateCatalog,
@@ -11,6 +14,7 @@ import {
 } from '../src/lib/evaluator.ts';
 import {
   countArticleBodyChars,
+  countArticlePureZhChars,
   extractArticleBody,
   extractClientBody,
   extractTroubleshootBody,
@@ -82,12 +86,12 @@ const issues = loadJson('src/data/issues.json');
 assert.equal(site.default_year, 2027);
 assert.equal(site.data_updated_at, '2027-01-01');
 assert.equal(brands.length, 20);
-assert.equal(clients.length, 6, 'Expected exactly 6 client articles in /clients/');
-assert.equal(posts.length + tutorials.length, 7, 'Expected exactly 7 guide articles in /guides/');
-assert.equal(issues.length, 5, 'Expected exactly 5 issue articles in /issues/');
+assert.equal(clients.length, 7, 'Expected exactly 7 client articles in /clients/');
+assert.equal(posts.length + tutorials.length, 11, 'Expected exactly 11 guide articles in /guides/');
+assert.equal(issues.length, 6, 'Expected exactly 6 issue articles in /issues/');
 assert.ok(topics.length >= 6);
 
-// Check all 18 articles: >= 800 chars, zero brand names, zero promo codes, zero price/GB numbers
+// Check all 24 articles: >= 1000 pure Chinese chars, zero brand names, zero promo codes, zero price/GB numbers
 const articleBundle = [
   ...clients.map((c) => ({
     route: `/clients/${c.slug}/`,
@@ -119,11 +123,13 @@ const articleBundle = [
   })),
 ];
 
-assert.equal(articleBundle.length, 18, 'Total pure articles must be 18');
+assert.equal(articleBundle.length, 24, 'Total pure articles must be 24');
 
 for (const art of articleBundle) {
   const charCount = countArticleBodyChars(art.bodyObj);
-  assert.ok(charCount >= 800, `${art.route} body length ${charCount} is below 800 chars`);
+  const pureZhCount = countArticlePureZhChars(art.bodyObj);
+  assert.ok(charCount >= 1000, `${art.route} body length ${charCount} is below 1000 chars`);
+  assert.ok(pureZhCount >= 1000, `${art.route} pure Chinese length ${pureZhCount} is below 1000 chars`);
   for (const b of brands) {
     assert.ok(!art.rawJson.includes(b.name), `${art.route} must not mention brand "${b.name}"`);
     if (b.promo_code) {
@@ -134,19 +140,40 @@ for (const art of articleBundle) {
 }
 
 const evaluated = evaluateCatalog(brands, plans, site);
+const evaluatedAgain = evaluateCatalog(brands, plans, site);
+assert.deepEqual(
+  evaluated.map((m) => m.brand.id),
+  evaluatedAgain.map((m) => m.brand.id),
+  'Catalog ordering must be deterministic for the same shuffle_seed',
+);
+
 const matrices = buildDimensionMatrices(evaluated);
 const pairs = buildComparisonMatrix(evaluated);
 const summary = summarizeCatalog(evaluated, site);
 
 assert.deepEqual(
-  evaluated.slice(0, 8).map((m) => m.brand.id),
-  [...LOCKED_TOP_EIGHT_IDS],
-  'Top 8 order must remain strictly fixed',
+  evaluated.slice(0, 3).map((m) => m.brand.id),
+  [...FIXED_TOP_THREE_IDS],
+  'Top 1-3 order must remain strictly fixed',
 );
+assert.deepEqual(
+  [...evaluated.slice(3, 6).map((m) => m.brand.id)].sort(),
+  [...SHUFFLED_MID_THREE_IDS].sort(),
+  'Ranks 4-6 must be a deterministic permutation of shenxingjiasu, liulianyuan, shandianshu',
+);
+assert.deepEqual(
+  evaluated.slice(6, 8).map((m) => m.brand.id),
+  [...FIXED_SEVEN_EIGHT_IDS],
+  'Ranks 7-8 order must remain strictly fixed as jilian, guangsuyun',
+);
+const topEightSet = new Set(TOP_EIGHT_POOL_IDS);
+const tailIds = evaluated.slice(8).map((m) => m.brand.id);
+assert.ok(tailIds.includes('guangnianti'), 'guangnianti must be placed in ranks 9-20 pool');
+assert.ok(tailIds.every((id) => !topEightSet.has(id)), 'Ranks 9-20 must not include top 8 pool');
 assert.notDeepEqual(
-  evaluated.slice(8).map((m) => m.brand.id),
-  brands.slice(8).map((b) => b.id),
-  'Ranks 9-20 must be shuffled by Variant C shuffle_seed',
+  tailIds,
+  brands.filter((b) => !topEightSet.has(b.id)).map((b) => b.id),
+  'Ranks 9-20 must be shuffled by shuffle_seed',
 );
 
 assert.equal(matrices.length, 6);
@@ -166,5 +193,5 @@ assert.ok(pairs.length >= 12 && pairs.length <= 18);
 assert.equal(summary.total_brands, 20);
 
 console.log(
-  `[CHECK-DATA PASS] 18 pure articles (>=800 chars, de-branded, no prices/GB), 20 brands, 57 plans, 6 matrices, ${pairs.length} compare pairs, 0 ${LEGACY_TOKEN} residue.`,
+  `[CHECK-DATA PASS] 24 pure articles (>=1000 pure Chinese chars, de-branded, no prices/GB), 20 brands, 57 plans, 6 matrices, ${pairs.length} compare pairs, 0 ${LEGACY_TOKEN} residue.`,
 );
